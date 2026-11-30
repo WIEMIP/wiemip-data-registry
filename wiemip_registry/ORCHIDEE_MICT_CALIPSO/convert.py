@@ -34,7 +34,8 @@ class ORCHIDEE_MICT_CALIPSO(core.WIEAdapter):
     DECODE = False  # bgc/ctrl time_counter restarts at 1850 every 240 months
     FACTORIALS = {
         Factorial.baseline.name: "deepsoc",
-        "noPermafrostC": "conventionnal",
+        # no peatlands and no yedoma, standard spin-up (group's run table, 2026-11-30)
+        "noPeat": "conventionnal",
     }
 
     LAYERED_VARIABLES = {"soilT"}

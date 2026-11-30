@@ -21,16 +21,16 @@ class BEPS(core.WIEAdapter):
     LAT, LON = "latitude", "longitude"
     DECODE = True
     FACTORIALS = {
-        Factorial.noPermafrost.name: "noDynVeg_noPermafrost",
         Factorial.baseline.name: "noDynVeg",
-        Factorial.noFire.name: "noDynVeg_noFire_noPermafrost",
-        Factorial.noNitrogen.name: "noDynVeg_noNitrogen_noPermafrost",
-        "permafrost_noFire": "noDynVeg_noFire",
-        "permafrost_noNitrogen": "noDynVeg_noNitrogen",
+        Factorial.noPermafrost.name: "noDynVeg_noPermafrost",
+        Factorial.noFire.name: "noDynVeg_noFire",
+        Factorial.noNitrogen.name: "noDynVeg_noNitrogen",
+        Factorial.noFire_noPermafrost.name: "noDynVeg_noFire_noPermafrost",
+        "noNitrogen_noPermafrost": "noDynVeg_noNitrogen_noPermafrost",
     }
-    # baseline and permafrost sit loose at the top of BEPS/; the 2026-11-27 factorials
+    # baseline and noPermafrost sit loose at the top of BEPS/; the 2026-11-27 factorials
     # each have a run dir named after the token
-    _LOOSE_FACTORIALS = {Factorial.baseline.name, "permafrost"}
+    _LOOSE_FACTORIALS = {Factorial.baseline.name, Factorial.noPermafrost.name}
 
     LAYERED_VARIABLES = {
         "soilT",

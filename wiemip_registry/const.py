@@ -221,6 +221,8 @@ extra_factorials: tuple[str, ...] = (
     "Fire0317",
     "noBVOC",
     "noPermafrostC",
+    "noPeat",
+    "noNitrogen_noPermafrost",
     "addPermafrostC",
     "flat",
     "noWetland",
