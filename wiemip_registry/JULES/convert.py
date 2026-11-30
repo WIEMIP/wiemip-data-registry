@@ -21,17 +21,9 @@ _FACTORIALS = {
     "DynVeg": "Nitrogen_DynVeg_Permafrost_noFire",
     "noDynVeg": "Nitrogen_noDynVeg_Permafrost_noFire",
     "noPermafrostC": "Nitrogen_DynVeg_noPermafrostC_noFire",
-    "noPermafrostCN": "Nitrogen_DynVeg_noPermafrostCN_noFire",
-    "noPermafrostCNNinorg": "Nitrogen_DynVeg_noPermafrostCNNinorg_noFire",
     "addPermafrostC": "Nitrogen_DynVeg_addPermafrostC_noFire",
-    "addPermafrostCN": "Nitrogen_DynVeg_addPermafrostCN_noFire",
-    "addPermafrostCNNinorg": "Nitrogen_DynVeg_addPermafrostCNNinorg_noFire",
-    "noNitrogen_addPermafrostC": "noNitrogen_DynVeg_addPermafrostC_noFire",
-    "noNitrogen_noPermafrostC": "noNitrogen_DynVeg_noPermafrostC_noFire",
-    "Fire0005": "Nitrogen_DynVeg_Permafrost_Fire0005",
-    "Fire0249": "Nitrogen_DynVeg_Permafrost_Fire0249",
     "Fire0304": "Nitrogen_DynVeg_Permafrost_Fire0304",
-    "Fire0336": "Nitrogen_DynVeg_Permafrost_Fire0336",
+    "Fire0317": "Nitrogen_DynVeg_Permafrost_FireP0317",
 }
 
 
@@ -41,6 +33,7 @@ _OVERSHOOT_CONFIGS = {
     "Fire0249": "FireP0249",
     Factorial.noFire.name: "noFire",
     "Fire0336": "FireP0336",
+    "Fire0317": "FireP0317",
 }
 
 # hist and the control are CRUJRA-driven, so their run token carries no GCM pattern.
@@ -72,18 +65,13 @@ class JULES(core.WIEAdapter):
     PROVISIONAL_DATA = tuple(
         ("1pctCO2", variable, factorial)
         for variable, factorial in (
-            ("acetonepft", "Fire0005"),
-            ("acetonepft", "addPermafrostCNNinorg"),
             ("methanol", "addPermafrostC"),
             ("methanolpft", "Fire0304"),
             ("methanolpft", "baseline"),
             ("mrsoLayer", "baseline"),
             ("soilT", "baseline"),
-            ("terp", "Fire0336"),
             ("terppft", "baseline"),
             ("fNloss", "noFire_noNitrogen"),
-            ("fNloss", "noNitrogen_addPermafrostC"),
-            ("fNloss", "noNitrogen_noPermafrostC"),
         )
     ) + tuple(
         ("overshoot", variable, "noFire", "vl", "gfdl")

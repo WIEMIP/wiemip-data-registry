@@ -21,9 +21,16 @@ class BEPS(core.WIEAdapter):
     LAT, LON = "latitude", "longitude"
     DECODE = True
     FACTORIALS = {
-        Factorial.baseline.name: "noDynVeg_noPermafrost",
-        "permafrost": "noDynVeg",
+        Factorial.baseline.name: "noDynVeg",
+        Factorial.noPermafrost.name: "noDynVeg_noPermafrost",
+        Factorial.noFire.name: "noDynVeg_noFire",
+        Factorial.noNitrogen.name: "noDynVeg_noNitrogen",
+        Factorial.noFire_noPermafrost.name: "noDynVeg_noFire_noPermafrost",
+        "noNitrogen_noPermafrost": "noDynVeg_noNitrogen_noPermafrost",
     }
+    # baseline and noPermafrost sit loose at the top of BEPS/; the 2026-11-27 factorials
+    # each have a run dir named after the token
+    _LOOSE_FACTORIALS = {Factorial.baseline.name, Factorial.noPermafrost.name}
 
     LAYERED_VARIABLES = {
         "soilT",
@@ -58,9 +65,12 @@ class BEPS(core.WIEAdapter):
     def one_pct_path(self, simulation, forcing, factorial, variable) -> str:
         cadence = self._cadence(variable)
         token = self.FACTORIALS[factorial]
-        return str(
-            _OUTPUT / f"BEPS_{forcing}_{simulation}_{variable}_{cadence}_{token}_1.nc"
-        )
+        fname = f"BEPS_{forcing}_{simulation}_{variable}_{cadence}_{token}_1.nc"
+        if variable == "fN2OFire" and factorial in self._LOOSE_FACTORIALS:
+            return str(_OUTPUT / "supplemental" / "fire_n2o" / fname)
+        if factorial in self._LOOSE_FACTORIALS:
+            return str(_OUTPUT / fname)
+        return str(_OUTPUT / f"BEPS_{forcing}_{simulation}_{token}" / fname)
 
     def disk_simulation(self, simulation: str) -> str:
         return simulation

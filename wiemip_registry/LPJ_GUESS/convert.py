@@ -42,6 +42,10 @@ _CRUJRA_TOKEN = "CRUJRA3"
 
 # Overshoot filename slips: (run dir, variable) -> the file's full basename.
 _OVERSHOOT_FILENAME_OVERRIDES = {
+    # 2026-11-25 re-upload fixing the ~2.6e6-too-small hist lai; the old file is still there
+    ("LPJ_GUESS_CRUJRA3_Overshoot_historical", "lai"): (
+        "LPJ-GUESS_CRUJRA3_Overshoot_Historical_lai_mon_05deg_new.nc"
+    ),
     ("LPJ_GUESS_CRUJRA3_Overshoot_control", "terp"): (
         "LPJ-GUESS_CRUJRA3_Control_tero_mon_05deg.nc"
     ),
