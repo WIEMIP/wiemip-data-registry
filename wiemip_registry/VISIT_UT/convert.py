@@ -18,16 +18,8 @@ _FACTORIALS = {
     Factorial.noFire.name: "_noFire",
 }
 
-# Known unit problems in the uploaded files: variable -> human note. Data is
-# returned UNMODIFIED (PLAN.md), but read() emits each file's own `units` attr and
-# warns on these so a caller can't silently integrate a mis-scaled field.
-# Discovered by integrating to a global total and comparing to physical scale
-# (nbp, gpp, … checked out; only fFire is off).
 _UNITS_NOTE = {}
 
-# Hotfix, an exception to returning data unmodified (Tom, 2026-10-23): overshoot fFire
-# is labelled kg C m-2 s-1 but is ~1000x too large (global ~1150 Pg C/yr against
-# ~1.3 in 1pctCO2), a g C -> kg C slip. Scaled on read until VISIT-UT re-uploads.
 _OVERSHOOT_SCALE = {"fFire": 1e-3}
 
 _ONE_PCT_YEARS = slice("1850", "2000")
@@ -49,6 +41,14 @@ class VISIT_UT(core.WIEAdapter):
     DECODE = False  # "years since AD 0" fractional -> floor
     FACTORIALS = _FACTORIALS
     FRACTION_TO_PERCENT = {"burntArea"}
+    # these runs' own 1850-2023 wetland extent and methane sit ~40% above the hist run
+    # and the ml runs; ml, ml_ctap and ctrl stay published
+    PROVISIONAL_DATA = tuple(
+        ("overshoot", variable, None, simulation, forcing)
+        for variable in ("ch4", "wetCH4", "wetfrac")
+        for simulation in ("vl", "vl_ctap", "l", "m", "hl", "hl_ctap")
+        for forcing in ("gfdl", "ipsl", "ukesm")
+    )
 
     def land_carbon_variables(self) -> list[str]:
         """
