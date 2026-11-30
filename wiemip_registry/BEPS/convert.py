@@ -21,8 +21,8 @@ class BEPS(core.WIEAdapter):
     LAT, LON = "latitude", "longitude"
     DECODE = True
     FACTORIALS = {
-        Factorial.baseline.name: "noDynVeg_noPermafrost",
-        "permafrost": "noDynVeg",
+        Factorial.noPermafrost.name: "noDynVeg_noPermafrost",
+        Factorial.baseline.name: "noDynVeg",
         Factorial.noFire.name: "noDynVeg_noFire_noPermafrost",
         Factorial.noNitrogen.name: "noDynVeg_noNitrogen_noPermafrost",
         "permafrost_noFire": "noDynVeg_noFire",
