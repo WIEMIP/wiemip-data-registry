@@ -18,8 +18,8 @@ class DLEM(core.WIEAdapter):
     model = MODEL
     LAT, LON = "lat", "lon"
     DECODE = False  # numeric "years/months since 1850"
-    # no factorials uploaded as far as I know
-    FACTORIALS = {Factorial.baseline.name: ""}
+    # no_n_lim = nitrogen limitation switched off (2026-11-25, bgc/ctrl + ukesm cou)
+    FACTORIALS = {Factorial.baseline.name: "", Factorial.noNitrogen.name: "_no_n_lim"}
     # fixed fields: one loose file (2026-11-04) serves every overshoot run, single
     # time step = 2023, 9 land-cover classes on `land_cover` (names in flag_meanings)
     FIXED = {"landCoverFrac"}
@@ -73,6 +73,7 @@ class DLEM(core.WIEAdapter):
             # will error on downstream calls
             run = f"1pctCO2_{sim.split('_')[0].upper()}{gcm_dir}"
             fpref = f"DLEM_{gcm_f}{sim}_noNdep"
+        run += self.FACTORIALS[factorial]
 
         z = str(
             _OUTPUT

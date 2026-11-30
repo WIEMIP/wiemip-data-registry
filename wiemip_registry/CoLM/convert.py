@@ -16,7 +16,7 @@ class CoLM(core.WIEAdapter):
     model = MODEL
     LAT, LON = "latitude", "longitude"
     DECODE = True
-    FACTORIALS = {Factorial.baseline.name: ""}
+    FACTORIALS = {Factorial.baseline.name: "", Factorial.noFire.name: "_noFire"}
     LAYERED_VARIABLES = {"soilT", "soilIce", "mrsoLayer", "cSoilLayers"}
     FRACTION_TO_PERCENT = {"burntArea"}
 
@@ -36,18 +36,23 @@ class CoLM(core.WIEAdapter):
             return "fx"
         return "yr" if variable in self.ANNUAL or core.is_annual(variable) else "mon"
 
-    def _fname(self, run: str, variable: str) -> str:
-        return f"{MODEL}_{run}_{variable}_{self._cadence(variable)}_1.nc"
+    def _fname(self, run: str, variable: str, factorial_token: str = "") -> str:
+        cadence = self._cadence(variable)
+        return f"{MODEL}_{run}_{variable}_{cadence}{factorial_token}_1.nc"
 
     def one_pct_path(self, simulation, forcing, factorial, variable) -> str:
+        factorial_token = self.FACTORIALS[factorial]
+        # the noFire bgc/ctrl runs are spelled ukesm, the baseline ones stable
+        if factorial_token and forcing == "stable":
+            forcing = "ukesm"
         run = f"{forcing}_{simulation}"
         return str(
             _OUTPUT
             / "1pctCO2"
             / "output"
             / MODEL
-            / f"{MODEL}_{run}"
-            / self._fname(run, variable)
+            / f"{MODEL}_{run}{factorial_token}"
+            / self._fname(run, variable, factorial_token)
         )
 
     def overshoot_path(self, simulation, forcing, variable, factorial=None) -> str:
