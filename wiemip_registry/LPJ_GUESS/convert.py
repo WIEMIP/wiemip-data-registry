@@ -36,6 +36,9 @@ _OVERSHOOT_RUN_TOKENS = {
     "m": ("Overshoot_med", "Overshoot_M"),
     "hl": ("Overshoot_HL", "Overshoot_HL"),
     "hl_cf": ("Overshoot_HL_CF", "Overshoot_HL_CF"),
+    # uploaded 2026-12-01
+    "ml": ("Overshoot_ML", "Overshoot_ML"),
+    "ml_cf": ("Overshoot_ML_CF", "Overshoot_ML_CF"),
 }
 _CRUJRA_FORCED_SIMULATIONS = {"hist", "hist_ctrl", "ctrl"}
 _CRUJRA_TOKEN = "CRUJRA3"
@@ -115,6 +118,49 @@ _OVERSHOOT_FILENAME_OVERRIDES = {
     ("LPJ_GUESS_UKESM_Overshoot_med", "fNnetmin"): (
         "LPJ-GUESS_UKESM_Overshoot_M_fnNetmin_yr_05deg.nc"
     ),
+    # 2026-12-01 ML / ML_CF upload
+    ("LPJ_GUESS_UKESM_Overshoot_ML", "fN2O"): (
+        "LPJ-GUESS_UKESM_Overshoot_ML_fN2o_yr_05deg.nc"
+    ),
+    ("LPJ_GUESS_UKESM_Overshoot_ML", "fNnetmin"): (
+        "LPJ-GUESS_UKESM_Overshoot_ML_fnNetmin_yr_05deg.nc"
+    ),
+    ("LPJ_GUESS_UKESM_Overshoot_ML", "fNloss"): (
+        "LPJ-GUESS_UKESM_Overshoot_ML_fnloss_yr_05deg.nc"
+    ),
+    ("LPJ_GUESS_UKESM_Overshoot_ML", "fNleach"): (
+        "LPJ-GUESS_UKESM_Overshoot_ML_nleach_yr_05deg.nc"
+    ),
+    ("LPJ_GUESS_UKESM_Overshoot_ML", "landCoverFrac"): (
+        "LPJ-GUESS_UKESM_Overshoot_ML_landCoverfrac_yr_05deg.nc"
+    ),
+    ("LPJ_GUESS_UKESM_Overshoot_ML", "npp"): (
+        "LPJ-GUESS_UKESM_Overshoot_ML_npp_mpon_05deg.nc"
+    ),
+    ("LPJ_GUESS_UKESM_Overshoot_ML", "nVeg"): (
+        "LPJ-GUESS_UKESM_Overshoot_ML_nveg_yr_05deg.nc"
+    ),
+    ("LPJ_GUESS_UKESM_Overshoot_ML_CF", "evapotranspft"): (
+        "LPJ-GUESS_UKESM_Overshoot_ML_CF_evapotranspft_mon_yr_05deg.nc"
+    ),
+    ("LPJ_GUESS_UKESM_Overshoot_ML_CF", "fN2OFire"): (
+        "LPJ-GUESS_UKESM_Overshoot_ML_CF_fN20Fire_yr_05deg.nc"
+    ),
+    ("LPJ_GUESS_UKESM_Overshoot_ML_CF", "fNnetmin"): (
+        "LPJ-GUESS_UKESM_Overshoot_ML_CF_fnNetmin_yr_05deg.nc"
+    ),
+    ("LPJ_GUESS_UKESM_Overshoot_ML_CF", "fNloss"): (
+        "LPJ-GUESS_UKESM_Overshoot_ML_CF_fnloss_yr_05deg.nc"
+    ),
+    ("LPJ_GUESS_UKESM_Overshoot_ML_CF", "fNleach"): (
+        "LPJ-GUESS_UKESM_Overshoot_ML_CF_nleach_yr_05deg.nc"
+    ),
+    ("LPJ_GUESS_UKESM_Overshoot_ML_CF", "landCoverFrac"): (
+        "LPJ-GUESS_UKESM_Overshoot_ML_CF_landCoverfrac_yr_05deg.nc"
+    ),
+    ("LPJ_GUESS_UKESM_Overshoot_ML_CF", "nSoil"): (
+        "LPJ-GUESS_UKESM_Overshoot_ML_CF_nSOil_yr_05deg.nc"
+    ),
 }
 
 _OVERSHOOT_VARIABLE_TOKENS = {
@@ -136,7 +182,7 @@ _ONE_PCT_FILENAME_OVERRIDES = {
 # are labelled kg m-2 s-1 but hold mg m-2 s-1 (overshoot hist isoprene ~6e5 Pg yr-1 as
 # labelled, ~0.64 scaled; terp ~0.05). Scaled on read until LPJ-GUESS re-uploads.
 _SCALE = {"isopr": 1e-6, "terp": 1e-6}
-_UPLOADED_IN_KG = {"hl", "hl_cf"}
+_UPLOADED_IN_KG = {"hl", "hl_cf", "ml", "ml_cf"}
 _FACTORIAL_UPLOADED_IN_KG = {("noNitrogen", "terp")}
 # (experiment, simulation, factorial, variable): the 2026-11-01 baseline bgc terp
 _RUN_UPLOADED_IN_KG = {("1pctCO2", "bgc", "baseline", "terp")}

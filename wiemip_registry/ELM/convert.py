@@ -1,8 +1,8 @@
 """ELM (E3SM Land Model) adapter.
 
 Flat layout, `ELM_<forcing>_<sim>[_nofire]_<VAR>_<mon|yr>_05.nc`. The 2026-10-19 rerun
-replaced the baseline bgc/ctrl and added ukesm cou/rad; the 2026-09-30 baseline files and
-the 2026-09-28 `ELM_ukesm_bgc_*`/`ELM_ukesm_ctrl_*` are superseded and unreachable.
+replaced the baseline bgc/ctrl and added ukesm cou/rad. ELM uploaded no cHarvest outside
+the NMIP3 files deleted from the bucket on 2026-12-01.
 
 burntArea and burntareaTotal were uploaded one 1800 s timestep short: E3SM labels
 FAREA_BURNED "timestep fractional area burned" but computes it per second.
