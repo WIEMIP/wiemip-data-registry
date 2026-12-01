@@ -18,22 +18,16 @@ _SOIL_LAYER_DEPTHS = (0.05, 0.175, 0.36, 0.635, 1.05, 1.67, 2.59, 3.96, 6.005, 9
 _FACTORIALS = {
     Factorial.baseline.name: "Nitrogen_DynVeg_Permafrost_Fire0317",
     Factorial.noFire_noNitrogen.name: "noNitrogen_DynVeg_Permafrost_noFire",
-    "DynVeg": "Nitrogen_DynVeg_Permafrost_noFire",
-    "noDynVeg": "Nitrogen_noDynVeg_Permafrost_noFire",
-    "noPermafrostC": "Nitrogen_DynVeg_noPermafrostC_noFire",
+    Factorial.noFire.name: "Nitrogen_DynVeg_Permafrost_noFire",
+    Factorial.noFire_noDynVeg.name: "Nitrogen_noDynVeg_Permafrost_noFire",
+    Factorial.noFire_noPermafrost: "Nitrogen_DynVeg_noPermafrostC_noFire",
     "addPermafrostC": "Nitrogen_DynVeg_addPermafrostC_noFire",
-    "Fire0304": "Nitrogen_DynVeg_Permafrost_Fire0304",
-    "Fire0317": "Nitrogen_DynVeg_Permafrost_FireP0317",
 }
 
 
 _OVERSHOOT_CONFIGS = {
     Factorial.baseline.name: "FireP0317",
-    "Fire0005": "FireP0005",
-    "Fire0249": "FireP0249",
     Factorial.noFire.name: "noFire",
-    "Fire0336": "FireP0336",
-    "Fire0317": "FireP0317",
 }
 
 # hist and the control are CRUJRA-driven, so their run token carries no GCM pattern.
