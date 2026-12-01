@@ -25,8 +25,9 @@ from wiemip_registry.core import MissingFactorialError, MissingVariableError
 
 warnings.simplefilter("ignore")  # JULES's Fire#### factorials warn on every request
 
+# *.finalized.nc are wiemip-validation bakes of registry reads, not model uploads
 OUTPUT_KEY = re.compile(
-    rf"^({const.ONE_PERCENT_CO2_KEY}|overshoot)/output/[^/]+/.+\.nc$"
+    rf"^({const.ONE_PERCENT_CO2_KEY}|overshoot)/output/[^/]+/(?!.*\.finalized\.nc$).+\.nc$"
 )
 CONSTANT_CLIMATE = ("bgc", "bgc_ndep", "ctrl")  # core.ensure_valid allows only `stable`
 MAX_LINES_PER_DIR = 50  # keeps the issue body under GitHub's 65k-character limit
