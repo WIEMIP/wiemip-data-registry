@@ -35,7 +35,8 @@ class ORCHIDEE_MICT_CALIPSO(core.WIEAdapter):
     FACTORIALS = {
         Factorial.baseline.name: "deepsoc",
         # no peatlands and no yedoma, standard spin-up (group's run table, 2026-11-30)
-        "noPeat": "conventionnal",
+        # correspondence w/ Julien says that this should be the no permafrost factorial
+        Factorial.noPermafrost.name: "conventionnal",
     }
 
     LAYERED_VARIABLES = {"soilT"}
