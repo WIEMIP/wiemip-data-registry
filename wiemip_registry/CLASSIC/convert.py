@@ -40,7 +40,7 @@ from __future__ import annotations
 import xarray as xr
 
 from wiemip_registry import core
-from wiemip_registry.const import DATA_ROOT, Factorial
+from wiemip_registry.const import DATA_ROOT, N2O_PER_N, Factorial
 
 MODEL = "CLASSIC"
 _OUTPUT = DATA_ROOT
@@ -111,6 +111,10 @@ class CLASSIC(core.WIEAdapter):
     DECODE = True
     FACTORIALS = _FACTORIALS
     LAYERED_VARIABLES = {"soilT", "mrsoLayer"}
+    LAND_COVER_FRACTION_UNITS = (
+        "fraction of grid cell area occupied by different model vegetation/land cover "
+        "categories, sum is the fraction of land in gridcell",
+    )
     # per m2 of PFT: the PFT sum matches the gridcell total only after x landCoverFrac.
     # fFireCOpft has no gridcell total to check against, listed with its fire siblings.
     PER_PFT_AREA = {
@@ -215,6 +219,15 @@ class CLASSIC(core.WIEAdapter):
             ds = ds * -1
         name = self._FIELD_NAMES.get(variable, self._get_variable(variable))
         da = core.mask_fill(ds[name])
+        if variable == "fN2OFire":
+            units = "".join(da.attrs.get("units", "").split())
+            attrs = {**da.attrs, "units": "kg N m-2 s-1"}
+            if units in ("kgN2Om-2s-1", "kgN2O/m2/s"):
+                da = (da / N2O_PER_N).assign_attrs(attrs)
+            elif units in ("kgNm-2s-1", "kgN/m2/s", "kgN2O-Nm-2s-1"):
+                da = da.assign_attrs(attrs)
+            else:
+                raise ValueError(f"CLASSIC fN2OFire: unknown source units {units!r}")
         if variable in self.FIXED:
             return core.rename_latlon(da, self.LAT, self.LON)
         if variable in self.LAYERED_VARIABLES:

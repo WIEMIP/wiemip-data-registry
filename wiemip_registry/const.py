@@ -11,6 +11,7 @@ CSV_ROOT = Path(os.environ.get("WIEMIP_CSV_PATH", "/srv/wiemip-csv"))
 
 SPY = 365 * 86400.0  # seconds per year: flux rate -> annual integral
 PG = 1e12  # 1 Pg = 1e12 kg
+N2O_PER_N = 44.013 / 28.014  # kg N2O per kg of N in N2O
 
 # kg C per kg of the emitted species
 CARBON_FRACTION_OF_SPECIES = {

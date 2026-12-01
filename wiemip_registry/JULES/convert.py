@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import re
+
 import xarray as xr
 
 from wiemip_registry import core
-from wiemip_registry.const import DATA_ROOT, PG, Factorial
+from wiemip_registry.const import DATA_ROOT, SPY, Factorial
 
 MODEL = "JULES"
 _OUTPUT = DATA_ROOT
@@ -110,8 +112,6 @@ class JULES(core.WIEAdapter):
     # fixed fields: one raster at the 1pctCO2 dir top serves every run in both arms
     FIXED = {"sftlf"}
 
-    _units_seen: dict[str, str] = {}
-
     wiemip_to_jules_variable_mapping = {
         "fFireCveg": "fVegFire",
         "fFireCsoil": "fSoilFire",
@@ -192,17 +192,18 @@ class JULES(core.WIEAdapter):
             da = da.assign_coords(
                 depth=("depth", list(_SOIL_LAYER_DEPTHS), {"units": "m"})
             )
-        self._units_seen[variable] = str(da.attrs.get("units", ""))
+        # Some JULES runs express mass fluxes per 365-day year.
+        units = da.attrs.get("units", "").strip()
+        if core.kind_of(variable) == "flux" and units.startswith("kg"):
+            per_year = re.search(
+                r"(?:/\s*(?:yr|year)|(?:yr|year)\s*(?:\^|\*\*)?\s*-1)$",
+                units,
+                flags=re.IGNORECASE,
+            )
+            if per_year:
+                per_second = units[: per_year.start()].rstrip() + " s-1"
+                da = (da / SPY).assign_attrs({**da.attrs, "units": per_second})
         return core.standardize(da, self.LAT, self.LON, self._time(ds))
-
-    def to_pgc(self, total, variable):
-        # line below overrides units
-        units = self._units_seen.get(variable, "").replace(" ", "")
-        if core.kind_of(variable) == "flux" and units.endswith("yr-1"):
-            series = total.to_series() / PG
-            series.name = variable
-            return series
-        return super().to_pgc(total, variable)
 
     @property
     def area_weight_path(self):

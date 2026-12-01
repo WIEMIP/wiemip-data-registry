@@ -104,7 +104,7 @@ class JSBACH(core.WIEAdapter):
     LAYERED_VARIABLES = {"soilT", "mrsoLayer"}
     # wetfrac as monthly (permafrost/wetland pair only)
     MONTHLY = {"wetfrac"}
-    FRACTION_TO_PERCENT = {"burntArea"}
+    FRACTION_TO_PERCENT = {"burntArea", "wetfrac"}
     # per m2 of PFT (README, "PFT flux vs. PFT stock"): multiply by landCoverFrac before
     # summing. The per-PFT stocks (cVegpft, cSoilpft, cLitterpft, nVegpft, nLitterpft)
     # are not listed: they are gridcell contributions already. The flux sums land ~4%

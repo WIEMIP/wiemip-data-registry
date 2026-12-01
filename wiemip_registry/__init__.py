@@ -296,9 +296,8 @@ def retrieve_overshoot_variable(
     Retrieve an overshoot variable from the WIEMIP Wasabi bucket. Forcing can be one of ukesm/ipsl/gfdl,
     simulation can be one of hist/ctrl/vl/ml/ml_ctap and so on. See const.py for Enum classes containing the
     overshoot simulations. The old counterfactual names (hl_cf/ml_cf/vl_cf) still work, with a warning.
-    Factorial is always None except for models like JULES and JSBACH which have submitted custom factorials with
-    unique names. In this case, the name of the factorial will be passed through to the path() method
-    without checking against the WIEMIP vocabulary.
+    None and "baseline" select the baseline. Other factorials must be declared in
+    the model's OVERSHOOT_FACTORIALS or selection raises MissingFactorialError.
     """
 
     simulation = simulation.lower()
@@ -315,8 +314,11 @@ def retrieve_overshoot_variable(
 
     _sanity_check(model, forcing, simulation, variable)
 
-    if factorial is not None:
-        _warn_factorial(model, forcing, simulation, factorial, variable)
+    supported = {const.Factorial.baseline.name, *adapters[model].OVERSHOOT_FACTORIALS}
+    if factorial is not None and factorial not in supported:
+        raise core.MissingFactorialError(
+            f"{model} has no {factorial!r} overshoot factorial (has: {sorted(supported)})"
+        )
 
     # Validate against the exported vocabulary itself, so it cannot drift from what
     # this function accepts — the handwritten tuple here had dropped hist_ctrl, which

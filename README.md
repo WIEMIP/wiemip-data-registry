@@ -16,9 +16,11 @@ import wiemip_registry as wr
 # one percent co2; note model, forcing, simulation (bgc, rad, cou, ctrl), and factorial (baseline, noFire, noNitrogen, etc)
 classic_cveg = wr.retrieve_one_pct_variable(model="CLASSIC", forcing="ukesm", simulation="cou", factorial="baseline", variable="cVeg")
 # and overshoot
-overshoot_classic_cveg = wr.retrieve_overshoot_variable(model="CLASSIC", forcing="ukesm", simulation="cou",variable="cVeg")
+overshoot_jules_cveg = wr.retrieve_overshoot_variable(model="JULES", forcing="ukesm", simulation="hl", variable="cVeg")
 ```
-Check for existence with `.exists()`. If a file exists, the `.read()` method returns an `xarray.DataArray` in unconverted units that can be transformed as you need.
+Check for existence with `.exists()`. The `.read()` method returns an `xarray.DataArray` whose `units` attribute describes the returned values.
+Land cover and JSBACH wetland cover are expressed in percent, JULES annual mass flux rates in kg per square metre per second,
+and CLASSIC fire N₂O in kg N per square metre per second.
 If you want the result masked to land and scaled by gridcell area, use `.weighted_dataarray()`. You can
 compute weighted latitudinal sums using `latitudinal_sum(start, end)`. No arguments to this function will compute a global
 sum. Note: these methods construct a path using the `WIEAdapter` object
@@ -68,9 +70,10 @@ jules_nopf_csoil = jules_nopf.read()  # xarray.DataArray in native units
 ```
 
 A name outside `const.Factorial` (like `noPermafrostCNNinorg`) emits a warning but still
-resolves as long as the chosen model declares it. As everywhere else, `retrieve_*` only
-builds the path — a factorial/forcing/simulation combination the model didn't upload
-raises when you call `.read()` / `.latitudinal_sum()`, never at selection time.
+resolves as long as the chosen model declares it. For overshoot, omit the factorial or pass `baseline` for the default run.
+A sensitivity run must appear in the model's `OVERSHOOT_FACTORIALS`.
+Selection raises `MissingFactorialError` for unsupported names. Use `.exists()` to check
+whether the model uploaded a particular variable for a supported run.
 
 ## Adding a new model
 Add a new directory following the template in the current model directories. Implement the WIEAdapter API and test it to 
