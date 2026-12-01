@@ -16,7 +16,7 @@ _SOIL_LAYER_DEPTHS = (0.05, 0.175, 0.36, 0.635, 1.05, 1.67, 2.59, 3.96, 6.005, 9
 
 # Factorial name -> the JULES config string baked into the run dir AND filename.
 _FACTORIALS = {
-    Factorial.baseline.name: "Nitrogen_DynVeg_Permafrost_Fire0304",
+    Factorial.baseline.name: "Nitrogen_DynVeg_Permafrost_Fire0317",
     Factorial.noFire_noNitrogen.name: "noNitrogen_DynVeg_Permafrost_noFire",
     "DynVeg": "Nitrogen_DynVeg_Permafrost_noFire",
     "noDynVeg": "Nitrogen_noDynVeg_Permafrost_noFire",
@@ -28,7 +28,7 @@ _FACTORIALS = {
 
 
 _OVERSHOOT_CONFIGS = {
-    Factorial.baseline.name: "FireP0304",
+    Factorial.baseline.name: "FireP0317",
     "Fire0005": "FireP0005",
     "Fire0249": "FireP0249",
     Factorial.noFire.name: "noFire",
