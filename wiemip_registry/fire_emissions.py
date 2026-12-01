@@ -79,7 +79,7 @@ F = {
 }
 M = {
     "CH4": 16.04 / 12.011,  # kg C -> kg CH4
-    "N2O": 44.013 / 28.014,  # kg N -> kg N2O
+    "N2O": const.N2O_PER_N,  # kg N -> kg N2O
     "CO2": 44.009 / 12.011,
 }  # kg C -> kg CO2
 UNITS = {g: f"kg {g} m-2 s-1" for g in M}

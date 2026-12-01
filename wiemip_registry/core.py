@@ -182,6 +182,9 @@ class WIEAdapter(ABC):
     # uploaded as a 0-1 fraction where the request asks for %
     FRACTION_TO_PERCENT: set[str] = set()
 
+    # Additional units strings used for 0–1 land cover in this model’s uploads.
+    LAND_COVER_FRACTION_UNITS: tuple[str, ...] = ()
+
     # per-PFT variables uploaded per m2 of the PFT's own area, not per m2 of land:
     # they are weighted by this run's landCoverFrac before any sum or mean
     PER_PFT_AREA: set[str] = set()
@@ -658,7 +661,7 @@ class WIEFile:
 
     @property
     def units(self) -> str:
-        """Native units string from the file header."""
+        """Units of the values returned by read(), including adapter conversions."""
         return self.read().attrs.get("units", "")
 
     @property
@@ -716,7 +719,7 @@ class WIEFile:
         Provisional data raises `ProvisionalDataError` — the file is there, but
         the group has not QA'd it. A variable in the adapter's `LAYERED_VARIABLES`
         comes back with its level dim renamed to `soil` (layer-middle depths in m).
-        A variable in its `FRACTION_TO_PERCENT` comes back x100 in `%`.
+        Land cover and variables in `FRACTION_TO_PERCENT` come back in percent.
         A variable in its `SPECIES_TO_CARBON` comes back in kg C.
         """
 
@@ -752,7 +755,31 @@ class WIEFile:
         )
         if self.variable in self._adapter.LAYERED_VARIABLES:
             da = self._standardize_layers(da)
-        if self.variable in self._adapter.FRACTION_TO_PERCENT:
+        if self.variable == "landCoverFrac" or (
+            self.variable == "wetfrac"
+            and self.variable in self._adapter.FRACTION_TO_PERCENT
+        ):
+            units = str(da.attrs.get("units", "")).strip().lower()
+            attrs = {**da.attrs, "units": "%"}
+            if units in {"%", "percent", "percentage"}:
+                da = da.assign_attrs(attrs)
+            elif units in (
+                "1",
+                "fraction",
+                "0-1",
+                "fraction (0-1)",
+                "unitless",
+                "dimensionless",
+            ) or (
+                self.variable == "landCoverFrac"
+                and units in self._adapter.LAND_COVER_FRACTION_UNITS
+            ):
+                da = (da * 100).assign_attrs(attrs)
+            else:
+                raise ValueError(
+                    f"{self.model} {self.variable}: unknown source units {units!r}"
+                )
+        elif self.variable in self._adapter.FRACTION_TO_PERCENT:
             da = (da * 100).assign_attrs({**da.attrs, "units": "%"})
         if self.variable in self._adapter.SPECIES_TO_CARBON:
             species = self.variable.removesuffix("pft")
@@ -803,7 +830,8 @@ class WIEFile:
 
     def _pft_area_weights(self, da: xr.DataArray) -> xr.DataArray:
         """Area [m2] of each PFT of `da` at each of its timesteps, from the same run's landCoverFrac."""
-        fraction = dataclasses.replace(self, variable="landCoverFrac").read()
+        cover_percent = dataclasses.replace(self, variable="landCoverFrac").read()
+        fraction = cover_percent / 100.0
 
         # match the PFTs by their number: landCoverFrac can carry extra classes (bare ground, lake, ice)
         data_levels = [d for d in da.dims if d not in ("time", "lat", "lon")]

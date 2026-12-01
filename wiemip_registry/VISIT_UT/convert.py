@@ -24,7 +24,11 @@ _OVERSHOOT_SCALE = {"fFire": 1e-3}
 
 _ONE_PCT_YEARS = slice("1850", "2000")
 
-_OVERSHOOT_VARIABLE_NAMES = {"fch4soil": "fch4soilnat"}
+_OVERSHOOT_VARIABLE_NAMES = {"fch4soil": "fch4soilnat", "soilT": "tsoil"}
+
+# Layer middles [m] from the file's `layer` units: "soil layer: 0=0-10cm, 1=10-200cm".
+# The files carry bare indices 0, 1.
+_SOIL_LAYER_DEPTHS = (0.05, 1.05)
 
 
 def _bare_run(simulation, forcing) -> str:
@@ -41,6 +45,7 @@ class VISIT_UT(core.WIEAdapter):
     DECODE = False  # "years since AD 0" fractional -> floor
     FACTORIALS = _FACTORIALS
     FRACTION_TO_PERCENT = {"burntArea"}
+    LAYERED_VARIABLES = {"soilT"}
     # these runs' own 1850-2023 wetland extent and methane sit ~40% above the hist run
     # and the ml runs; ml, ml_ctap and ctrl stay published
     PROVISIONAL_DATA = tuple(
@@ -93,6 +98,10 @@ class VISIT_UT(core.WIEAdapter):
         if experiment == "overshoot" and variable in _OVERSHOOT_SCALE:
             da = da * _OVERSHOOT_SCALE[variable]
         da.attrs["units"] = file_units
+        if variable in self.LAYERED_VARIABLES:
+            da = da.assign_coords(
+                layer=("layer", list(_SOIL_LAYER_DEPTHS), {"units": "m"})
+            )
         if variable in _UNITS_NOTE:
             warnings.warn(
                 f"VISIT-UT {variable}: {_UNITS_NOTE[variable]} "
