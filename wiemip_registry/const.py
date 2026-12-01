@@ -205,7 +205,7 @@ class Factorial(Enum):
     noFire_noPermafrost = 5
     noBVOC = 6
     noDynVeg = 7
-    noFire_noDynVeg = 4
+    noFire_noDynVeg = 8
 
 
 class Experiment(Enum):
