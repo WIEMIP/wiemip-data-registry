@@ -26,7 +26,7 @@ MODEL_SETTINGS uses that NEIVA method for every run instead of steps 2-4):
 | savanna          | non-forest, abs(lat) < 60   |
 
 Emission = fFire x NEIVA ratio of the fire type x molar mass ratio
-(CH4 16.04/12.011, N2O 44.013/28.014, CO2 44.009/12.011).
+(CH4/C, N2O/N2, CO2/C, from `const`).
 
 What fFire contains is set per model in MODEL_SETTINGS (`ffire_basis`):
 
@@ -78,10 +78,10 @@ F = {
     "CO2": {t: {"CH4": c, "N2O": d, "CO2": 1.0} for t, (a, b, c, d) in TABLE.items()},
 }
 M = {
-    "CH4": 16.04 / 12.011,  # kg C -> kg CH4
+    "CH4": const.CH4_PER_CARBON,  # kg C -> kg CH4
     "N2O": const.N2O_PER_N,  # kg N -> kg N2O
-    "CO2": 44.009 / 12.011,
-}  # kg C -> kg CO2
+    "CO2": const.CO2_PER_CARBON,  # kg C -> kg CO2
+}
 UNITS = {g: f"kg {g} m-2 s-1" for g in M}
 FOREST_THRESHOLD = 5.0  # kg C m-2
 

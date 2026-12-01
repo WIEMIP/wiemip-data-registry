@@ -2,6 +2,8 @@ import os
 from enum import Enum
 from pathlib import Path
 
+from periodictable import formula
+
 # where the data lives. Can overwrite with export WIEMIP_DATA_ROOT=/your/value/here,
 # though you'll have to run it in every session, so you can also add to .bashrc.
 DATA_ROOT = Path(os.environ.get("WIEMIP_DATA_ROOT", "/mnt/wiemip"))
@@ -11,14 +13,17 @@ CSV_ROOT = Path(os.environ.get("WIEMIP_CSV_PATH", "/srv/wiemip-csv"))
 
 SPY = 365 * 86400.0  # seconds per year: flux rate -> annual integral
 PG = 1e12  # 1 Pg = 1e12 kg
-N2O_PER_N = 44.013 / 28.014  # kg N2O per kg of N in N2O
+# mass ratios from standard atomic weights (periodictable)
+N2O_PER_N = formula("N2O").mass / formula("N2").mass  # kg N2O per kg of N in N2O
+CH4_PER_CARBON = formula("CH4").mass / formula("C").mass  # kg CH4 per kg of C in CH4
+CO2_PER_CARBON = formula("CO2").mass / formula("C").mass  # kg CO2 per kg of C in CO2
 
 # kg C per kg of the emitted species
 CARBON_FRACTION_OF_SPECIES = {
-    "isopr": 5 * 12.011 / 68.119,  # isoprene, C5H8
-    "terp": 10 * 12.011 / 136.238,  # monoterpenes, C10H16
-    "acetone": 3 * 12.011 / 58.080,  # C3H6O
-    "methanol": 12.011 / 32.042,  # CH4O
+    "isopr": formula("C5").mass / formula("C5H8").mass,  # isoprene
+    "terp": formula("C10").mass / formula("C10H16").mass,  # monoterpenes
+    "acetone": formula("C3").mass / formula("C3H6O").mass,
+    "methanol": formula("C").mass / formula("CH4O").mass,
 }
 FILL_FLOOR = -1e3  # no physical stock/flux is below this; sentinel fills
 # (BiomeE -1e5, JULES -9999, stray -99999) -> NaN.
