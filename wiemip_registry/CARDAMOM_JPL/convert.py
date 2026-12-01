@@ -10,6 +10,11 @@ _PREFIX = "CARDAMOMJPL"
 _OUTPUT = DATA_ROOT
 
 # the ukesm_stable_cou-bgc files are cou - bgc, accounting for CARDAMOM's emulator behavior
+# the overshoot CRUJRA_hist-hist_ctrl and ukesm_hl-hl_cf files are differences too, not mapped
+
+# historical runs are forced with CRUJRA, not a GCM pattern
+_CRUJRA_FORCED_SIMULATIONS = ("hist", "hist_ctrl")
+_CRUJRA_TOKEN = "CRUJRA"
 
 _ONE_PCT_YEARS = slice("1850", "2000")
 
@@ -45,6 +50,13 @@ class CARDAMOM_JPL(core.WIEAdapter):
         cad = "yr" if variable in self.ANNUAL or core.is_annual(variable) else "mon"
         fname = f"{_PREFIX}_{run}_{variable}_{cad}_1deg.nc"
         return str(_OUTPUT / "1pctCO2" / "output" / MODEL / fname)
+
+    def overshoot_path(self, simulation, forcing, variable, factorial=None) -> str:
+        crujra_forced = simulation in _CRUJRA_FORCED_SIMULATIONS
+        forcing_token = _CRUJRA_TOKEN if crujra_forced else forcing.lower()
+        cad = "yr" if variable in self.ANNUAL or core.is_annual(variable) else "mon"
+        fname = f"{_PREFIX}_{forcing_token}_{simulation}_{variable}_{cad}_1deg.nc"
+        return str(_OUTPUT / "overshoot" / "output" / MODEL / fname)
 
     def paths(self, experiment, simulation, forcing, factorial, variable) -> list[str]:
         _, split = _SPLITS.get(variable, (None, {variable: variable}))
