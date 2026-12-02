@@ -232,7 +232,11 @@ class JSBACH(core.WIEAdapter):
         return _OUTPUT / "1pctCO2" / "output" / "JSBACH" / "sftlf_1.nc"
 
     def _compute_weights(self) -> xr.DataArray:
-        """Computed spherical cell area [m²] (ocean -> NaN on the data)."""
+        """Full spherical cell area [m²]; the data's own NaN masks the ocean.
+
+        The README (2026-11-30) gives `global_total = fldsum(VAR x gridarea)` with the
+        full grid-cell area and no land fraction. `sftlf_1.nc` is not applied: it is
+        NaN on 151 cells that carry data, which dropped 1.1-1.5% of global stocks."""
         ref = xr.open_dataset(
             self.path(
                 "1pctCO2",
@@ -245,9 +249,4 @@ class JSBACH(core.WIEAdapter):
         )
         cell = core.spherical_area(ref, self.LAT, self.LON)
         ref.close()
-        sftlf = core.rename_latlon(
-            xr.open_dataset(self.area_weight_path)["sftlf"], self.LAT, self.LON
-        )
-        return core.rename_latlon(
-            (cell * sftlf.values).astype("float32"), self.LAT, self.LON
-        )
+        return core.rename_latlon(cell.astype("float32"), self.LAT, self.LON)

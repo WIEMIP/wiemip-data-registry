@@ -69,10 +69,11 @@ class CLM_FATES(core.WIEAdapter):
     }
 
     def land_carbon_variables(self) -> list[str]:
-        """
-        Confirmed with Jessie Needham.
-        """
-        return ["cLitter", "cVeg", "cSoil", "cOther"]
+        """The five pools of the modelers' README
+        (`1pctCO2/output/CLM-FATES/CLM-FATES-soilcwdlitterREADME.md`, 2026-11-25):
+        cLitter is fine litter only and all coarse woody debris sits in cCwd, so
+        the pools do not overlap and cCwd must be added."""
+        return ["cLitter", "cVeg", "cSoil", "cCwd", "cOther"]
 
     def _get_variable(self, wiemip_variable: str) -> str:
         if wiemip_variable in self.wiemip_to_clm_fates_variable_mapping:
