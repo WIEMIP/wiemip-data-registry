@@ -9,6 +9,12 @@ name: deploy-to-hub
 #
 # Note: this updates the installed package; users pick it up on their next
 # kernel restart (a running kernel can't be hot-swapped).
+#
+# A push that changes an adapter also clears that model's latitudinal_sum CSV cache on
+# the hub (/srv/wiemip-csv/<experiment>/output/<model dir>/): the cache is keyed on the
+# .nc mtime, so a code fix never busts it. A change to the shared read path (core.py,
+# const.py, variables.py, variable_overrides.py, fire_emissions.py, neiva_pft_map.csv)
+# clears the whole cache.
 
 on:
   push:
@@ -17,11 +23,11 @@ on:
 
 permissions:
   id-token: write   # required for OIDC
-  contents: read
+  contents: read    # also lets the compare API list the pushed files
 
 concurrency:
   group: deploy-to-hub
-  cancel-in-progress: true
+  cancel-in-progress: false   # a cancelled run would skip its push's CSV cache clear
 
 jobs:
   deploy:
@@ -60,6 +66,37 @@ jobs:
           aws ssm wait command-executed --command-id "$CID" --instance-id "$INSTANCE_ID" || true
           aws ssm get-command-invocation --command-id "$CID" --instance-id "$INSTANCE_ID" \
             --query "{status:Status, stdout:StandardOutputContent, stderr:StandardErrorContent}" --output json
+          S=$(aws ssm get-command-invocation --command-id "$CID" --instance-id "$INSTANCE_ID" --query Status --output text)
+          echo "Final status: $S"
+          test "$S" = "Success"
+
+      - name: Clear the hub CSV cache for changed adapters
+        if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          changed=$(gh api "repos/${{ github.repository }}/compare/${{ github.event.before }}...${{ github.sha }}" \
+            --jq '.files[].filename')
+          echo "$changed"
+          shared='^wiemip_registry/(core\.py|const\.py|variables\.py|variable_overrides\.py|fire_emissions\.py|neiva_pft_map\.csv)$'
+          if echo "$changed" | grep -Eq "$shared"; then
+            targets="/srv/wiemip-csv/1pctCO2 /srv/wiemip-csv/overshoot"
+          else
+            # wiemip_registry/LPJ_GUESS/convert.py -> bucket model dir LPJ-GUESS
+            models=$(echo "$changed" | sed -nE 's#^wiemip_registry/([A-Za-z0-9_]+)/.*#\1#p' | grep -v '^__pycache__$' | sort -u | tr '_' '-')
+            targets=$(for m in $models; do echo "/srv/wiemip-csv/1pctCO2/output/$m /srv/wiemip-csv/overshoot/output/$m"; done)
+          fi
+          if [ -z "$targets" ]; then echo "no adapter changes: cache kept"; exit 0; fi
+          echo "clearing: $targets"
+          CMD="rm -rf $(echo $targets)"
+          PARAMS=$(jq -n --arg c "$CMD" '{commands: [$c]}')
+          CID=$(aws ssm send-command \
+            --instance-ids "$INSTANCE_ID" \
+            --document-name AWS-RunShellScript \
+            --comment "clear csv cache ${GITHUB_SHA::7}" \
+            --parameters "$PARAMS" \
+            --query Command.CommandId --output text)
+          aws ssm wait command-executed --command-id "$CID" --instance-id "$INSTANCE_ID" || true
           S=$(aws ssm get-command-invocation --command-id "$CID" --instance-id "$INSTANCE_ID" --query Status --output text)
           echo "Final status: $S"
           test "$S" = "Success"
