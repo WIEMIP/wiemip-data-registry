@@ -159,9 +159,9 @@ class JULES(core.WIEAdapter):
             )
         if variable in self.FIXED:
             return str(self.area_weight_path)
-        # The counterfactual scenarios are hyphenated on disk (hl-cf, not hl_cf).
+        # Scenario tokens are hyphenated on disk (hl-cf, vl-1p5-ctap, vl-cf-polmip).
         tok = _UNFORCED_OVERSHOOT_SIMS.get(
-            simulation, f"{forcing}_{simulation.replace('_cf', '-cf')}"
+            simulation, f"{forcing}_{simulation.replace('_', '-')}"
         )
         run = f"JULESwiemipV2{config}_{tok}"
         var = self._get_variable(variable)
