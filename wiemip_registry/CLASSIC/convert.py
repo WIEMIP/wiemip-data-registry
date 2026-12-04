@@ -222,7 +222,7 @@ class CLASSIC(core.WIEAdapter):
         if variable == "fN2OFire":
             units = "".join(da.attrs.get("units", "").split())
             attrs = {**da.attrs, "units": "kg N m-2 s-1"}
-            if units in ("kgN2Om-2s-1", "kgN2O/m2/s"):
+            if units in ("kgN2Om-2s-1", "kgN2O/m2/s", "kgN2Om$^{-2}$s$^{-1}$"):
                 da = (da / N2O_PER_N).assign_attrs(attrs)
             elif units in ("kgNm-2s-1", "kgN/m2/s", "kgN2O-Nm-2s-1"):
                 da = da.assign_attrs(attrs)
