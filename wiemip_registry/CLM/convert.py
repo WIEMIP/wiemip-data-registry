@@ -97,7 +97,7 @@ class CLM(core.WIEAdapter):
     SPECIES_TO_CARBON = {"isopr", "terp", "acetone", "methanol"}
 
     # fixed fields: every file carries `landfrac`, served from the weights' cVeg file
-    FIXED = {"sftlf"}
+    FIXED = {"sftlf", "landCoverFrac"}
 
     # overshoot band validation: global sums ~1e11 for these, ceiling is 1e6
     PROVISIONAL_DATA = (
@@ -137,6 +137,14 @@ class CLM(core.WIEAdapter):
         return ["cVeg", "cSoil"]
 
     def one_pct_path(self, simulation, forcing, factorial, variable) -> str:
+        if variable == "landCoverFrac":
+            return str(
+                _OUTPUT
+                / "1pctCO2"
+                / "output"
+                / MODEL
+                / f"clm6_{self.FACTORIALS[factorial]}_1pct_landCoverFrac.nc"
+            )
         if variable in self.FIXED:
             return self.area_weight_path
         prefix = self.FACTORIALS[factorial]
@@ -165,6 +173,16 @@ class CLM(core.WIEAdapter):
             raise core.MissingFactorialError(
                 f"{MODEL} has no '{factorial}' factorial (has: {sorted(self.FACTORIALS)})"
             )
+        if variable == "landCoverFrac":
+            return [
+                str(
+                    _OUTPUT
+                    / "overshoot"
+                    / "output"
+                    / MODEL
+                    / f"clm6_{prefix}_os_landCoverFrac.nc"
+                )
+            ]
         if variable in self.FIXED:
             return [self.area_weight_path]
         if simulation in _UNFORCED_OVERSHOOT_SIMS:
@@ -245,9 +263,9 @@ class CLM(core.WIEAdapter):
                 self.path(experiment, simulation, forcing, factorial, variable),
                 decode_times=self.DECODE,
             )
-            return core.rename_latlon(
-                core.mask_fill(ds["landfrac"]), self.LAT, self.LON
-            )
+            name = "landCoverFrac" if variable == "landCoverFrac" else "landfrac"
+            da = core.rename_latlon(core.mask_fill(ds[name]), self.LAT, self.LON)
+            return da.transpose("lat", "lon", ...)
         if variable in _POOL_SPLITS:
             split = _POOL_SPLITS[variable]
             pools = [
