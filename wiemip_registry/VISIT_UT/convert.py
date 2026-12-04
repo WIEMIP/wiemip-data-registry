@@ -25,6 +25,8 @@ _OVERSHOOT_SCALE = {"fFire": 1e-3}
 _ONE_PCT_YEARS = slice("1850", "2000")
 
 _OVERSHOOT_VARIABLE_NAMES = {"fch4soil": "fch4soilnat", "soilT": "tsoil"}
+# 1pct fch4soil stays on the fch4soil files: they already cover 1850-2000
+_ONE_PCT_VARIABLE_NAMES = {"soilT": "tsoil"}
 
 # Layer middles [m] from the file's `layer` units: "soil layer: 0=0-10cm, 1=10-200cm".
 # The files carry bare indices 0, 1.
@@ -65,6 +67,7 @@ class VISIT_UT(core.WIEAdapter):
         suf = self.FACTORIALS[factorial]  # "" | "_noBVOC" | "_noFire"
         bare = _bare_run(simulation, forcing)
         run = f"{bare}{suf}"  # dir carries the factorial
+        variable = _ONE_PCT_VARIABLE_NAMES.get(variable, variable)
         fname = f"{bare}_{variable}_mon{suf}_05.nc"  # file: factorial AFTER cadence
         return str(_OUTPUT / "1pctCO2" / "output" / "VISIT-UT" / run / fname)
 
@@ -93,6 +96,8 @@ class VISIT_UT(core.WIEAdapter):
         name = variable
         if experiment == "overshoot":
             name = _OVERSHOOT_VARIABLE_NAMES.get(variable, variable)
+        else:
+            name = _ONE_PCT_VARIABLE_NAMES.get(variable, variable)
         da = core.mask_fill(ds[name])
         file_units = ds[name].attrs.get("units", "")
         if experiment == "overshoot" and variable in _OVERSHOOT_SCALE:
