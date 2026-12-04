@@ -64,8 +64,6 @@ class JULES(core.WIEAdapter):
             ("methanol", "addPermafrostC"),
             ("methanolpft", "Fire0304"),
             ("methanolpft", "baseline"),
-            ("mrsoLayer", "baseline"),
-            ("soilT", "baseline"),
             ("terppft", "baseline"),
             ("fNloss", "noFire_noNitrogen"),
         )
