@@ -50,6 +50,16 @@ class BiomeE(core.WIEAdapter):
         )
     )
 
+    def is_provisional(
+        self, experiment, variable, factorial=None, simulation=None, forcing=None
+    ) -> bool:
+        # every overshoot future run (l, hl, hl_ctap, m) is provisional; hist is not
+        if experiment == "overshoot" and simulation not in (None, "hist"):
+            return True
+        return super().is_provisional(
+            experiment, variable, factorial, simulation, forcing
+        )
+
     def land_carbon_variables(self) -> list[str]:
         """
         Confirmed. Assuming cLitter, cVeg, and cSoil.
