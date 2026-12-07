@@ -76,10 +76,10 @@ class ELM(core.WIEAdapter):
     ELM_ANNUAL = (ANNUAL | {"cOther"}) - {"wetfrac"}
 
     def land_carbon_variables(self) -> list[str]:
-        """
-        Unconfirmed. Assuming cLitter, cVeg, and cSoil.
-        """
-        return ["cLitter", "cVeg", "cSoil"]
+        """cCwd is a separate pool (234 Pg in 1850) that cLitter and cSoil leave out.
+        Without it the 1pctCO2 bgc stock change falls 25% short of cumulative nbp;
+        with it, 7.6% short. Tom, 2026-12-07."""
+        return ["cLitter", "cVeg", "cSoil", "cCwd"]
 
     def _get_variable(self, wiemip_variable: str) -> str:
         return self.wiemip_to_elm_variable_mapping.get(wiemip_variable, wiemip_variable)
