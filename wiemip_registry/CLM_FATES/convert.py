@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import numpy as np
 import xarray as xr
 
 from wiemip_registry import core
@@ -52,9 +53,10 @@ class CLM_FATES(core.WIEAdapter):
     # CLM-FATES uploads wetland fraction monthly even though const.ANNUAL lists
     # wetfrac as annual
     MONTHLY = {"wetfrac", "cSoilLayers"}
-    # cOther yr files are a cdo yearmean of the group's monthly upload
-    # Tom did this by hand on 21/10/2026
-    ANNUAL = {"cOther"}
+    # CLM-FATES uploads cOther monthly only. read() averages it to the annual pools'
+    # cadence. (The hand-made yr files were stale and were deleted on 2026-12-07.)
+    MONTHLY_TO_ANNUAL = {"cOther"}
+    ANNUAL: set[str] = set()
     wiemip_to_clm_fates_variable_mapping = {
         "alt": "ALT",
         "burntArea": "burntFractionAll",
@@ -102,7 +104,7 @@ class CLM_FATES(core.WIEAdapter):
         — the same grammar in both experiments."""
         cad = (
             "mon"
-            if variable in self.MONTHLY
+            if variable in self.MONTHLY | self.MONTHLY_TO_ANNUAL
             else (
                 "yr" if variable in self.ANNUAL or core.is_annual(variable) else "mon"
             )
@@ -173,7 +175,18 @@ class CLM_FATES(core.WIEAdapter):
             name = self._get_variable(variable)
             ds[name] = ds[name] * 100
         da = core.mask_fill(ds[self._get_variable(variable)])
-        return core.standardize(da, self.LAT, self.LON, self._time(ds))
+        da = core.standardize(da, self.LAT, self.LON, self._time(ds))
+        if variable in self.MONTHLY_TO_ANNUAL:
+            # plain mean of the 12 months, stamped like the yr files (182.5 days into a
+            # noleap year = Jul 2 12:00) so it lines up with the other annual pools
+            years = da["time"].dt.year
+            da = da.groupby(years).mean("time", keep_attrs=True)
+            stamps = [f"{y:04d}-07-02T12:00" for y in da["year"].values]
+            da = da.rename(year="time").assign_coords(
+                time=np.array(stamps, dtype="datetime64[us]")
+            )
+            da = da.transpose("time", "lat", "lon", ...)
+        return da
 
     def _compute_weights(self) -> xr.DataArray:
         """Computed spherical cell area [m²] (ocean cells masked via fills on the data)."""
