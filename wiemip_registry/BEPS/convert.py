@@ -46,6 +46,8 @@ class BEPS(core.WIEAdapter):
     }
 
     SPECIES_TO_CARBON = {"isopr", "isoprpft", "terp", "terppft"}
+    # units attr is a bare kg m-2 s-1; mass_basis attr says N2O-N
+    FIRE_N2O_UNITS = "kg N m-2 s-1"
 
     MONTHLY = {"wetfrac"}
     ANNUAL = {"cOther", "canopyheightTotal", "highcoverTotal"}

@@ -36,6 +36,7 @@ class LPJ_EOSIM(core.WIEAdapter):
 
     MONTHLY = {"wetfrac", "nInorgSoil"}
     ANNUAL = {"docFlux", "fN2OFire"}
+    FIRE_N2O_UNITS = "kg N m-2 s-1"
 
     PROVISIONAL_DATA = (("1pctCO2", "firerosTotal"),)
 

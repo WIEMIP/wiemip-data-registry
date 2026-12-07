@@ -43,6 +43,7 @@ class LPX_Bern(core.WIEAdapter):
     LAYERED_VARIABLES = {"soilT", "mrsoLayer"}
     LAND_COVER_FRACTION_UNITS = ("-",)
     FRACTION_TO_PERCENT = {"burntArea"}
+    FIRE_N2O_UNITS = "kg N m-2 s-1"
 
     def land_carbon_variables(self) -> list[str]:
         """

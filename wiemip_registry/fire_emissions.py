@@ -13,7 +13,8 @@ aggregation (monthly/annual, regional, global) is up to the user.
 With `method=None` the first possible step is used (a model with `neiva_method` in
 MODEL_SETTINGS uses that NEIVA method for every run instead of steps 2-4):
 
-1. model    : fCH4Fire / fN2OFire, units converted from the `units` attribute
+1. model    : fCH4Fire / fN2OFire. CH4 units are converted from the `units` attribute;
+              N2O from the adapter's hand-set FIRE_N2O_UNITS (refused if not set)
 2. pft_flux : fFire * sum_pft fFirepft/sum(fFirepft) * f(pft)  (fFirepft + PFT table)
 3. cveg_pft : fFire * sum_pft cVegpft/cVeg_tot * f(pft)        (cVegpft + PFT table)
 4. latitude : fFire * f(fire type), forest where the hist mean cVeg over ref_period > 5 kg C m-2
@@ -89,8 +90,8 @@ FOREST_THRESHOLD = 5.0  # kg C m-2
 # Maintained centrally. Models not listed use DEFAULTS.
 #   ffire_basis  : 'C' fFire = all emitted carbon | 'CO2' fFire = CO2-C only
 #   model_factor : extra factor for the model's own gas output, per gas - only needed if
-#                  the units attribute is missing or wrong (kg N / kg C are converted
-#                  automatically from the units attribute, see _unit_factor)
+#                  the units attribute is missing or wrong (CH4: kg C is converted from
+#                  the units attribute, see _unit_factor; N2O: see FIRE_N2O_FACTOR)
 #   use_pft_flux : False -> skip fFirepft (too large to load) and use cVegpft instead
 #   retrieve     : extra arguments for retrieve_overshoot_variable, e.g. a factorial
 #   neiva_method : one NEIVA method for every run of the model (no fallback), for models
@@ -129,9 +130,25 @@ def _fire_in_kgC(da):
     return da
 
 
+# kg N2O per unit of the model's fN2OFire, keyed by the adapter's FIRE_N2O_UNITS
+FIRE_N2O_FACTOR = {"kg N m-2 s-1": M["N2O"], "kg N2O m-2 s-1": 1.0}
+
+
+def _fire_n2o_factor(adapter):
+    """kg N2O per unit of the model's own fN2OFire, from the adapter's hand-set
+    FIRE_N2O_UNITS; never from the file's units attribute."""
+    units = adapter.FIRE_N2O_UNITS
+    if units not in FIRE_N2O_FACTOR:
+        raise ValueError(
+            f"{adapter.model}: FIRE_N2O_UNITS is {units!r}; set it on the adapter to one of "
+            f"{sorted(FIRE_N2O_FACTOR)} after checking the upload's mass basis"
+        )
+    return FIRE_N2O_FACTOR[units]
+
+
 def _unit_factor(units, gas):
-    """Factor to kg gas from the units attribute: 'kg N ...' -> x M['N2O'],
-    'kg C ...' -> x M['CH4'] / M['CO2']; 'kg <gas> ...' -> 1."""
+    """Factor to kg gas from the units attribute (CH4, CO2): 'kg C ...' -> x M[gas];
+    'kg <gas> ...' -> 1."""
     u = (units or "").replace("kg", " kg ").split()
     if "kg" not in u or u.index("kg") + 1 >= len(u):
         warnings.warn(
@@ -141,7 +158,7 @@ def _unit_factor(units, gas):
     elem = u[u.index("kg") + 1]
     if elem == gas:
         return 1
-    if (gas, elem) in {("N2O", "N"), ("CH4", "C"), ("CO2", "C")}:
+    if (gas, elem) in {("CH4", "C"), ("CO2", "C")}:
         return M[gas]
     warnings.warn(
         f"f{gas}Fire: units {units!r} not recognised - used as kg {gas} m-2 s-1"
@@ -514,10 +531,13 @@ def fire_emission(
 
     # ---- model output
     if method == "model" or (method is None and not force_neiva):
-        da, _ = load(f"f{gas}Fire")
+        da, wiefile = load(f"f{gas}Fire")
         if da is not None:
             units_in = da.attrs.get("units")
-            factor = _unit_factor(units_in, gas) * extra
+            if gas == "N2O":
+                factor = _fire_n2o_factor(wiefile._adapter) * extra
+            else:
+                factor = _unit_factor(units_in, gas) * extra
             return (
                 (da * factor)
                 .rename(f"f{gas}Fire")

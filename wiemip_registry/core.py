@@ -192,6 +192,10 @@ class WIEAdapter(ABC):
     # BVOC fluxes uploaded as kg of the species where the other models upload kg C
     SPECIES_TO_CARBON: set[str] = set()
 
+    # fN2OFire mass basis of read(), set by hand from the upload ("kg N m-2 s-1" or
+    # "kg N2O m-2 s-1"); None makes fire_emission refuse the model's own fN2OFire
+    FIRE_N2O_UNITS: str | None = None
+
     FACTORIAL_LAND_CARBON: dict[str, list[str]] = {}
 
     def disk_simulation(self, simulation: str) -> str:

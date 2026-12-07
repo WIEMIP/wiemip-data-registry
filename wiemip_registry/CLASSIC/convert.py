@@ -111,6 +111,8 @@ class CLASSIC(core.WIEAdapter):
     DECODE = True
     FACTORIALS = _FACTORIALS
     LAYERED_VARIABLES = {"soilT", "mrsoLayer"}
+    # uploaded in kg N2O; read() converts it to N
+    FIRE_N2O_UNITS = "kg N m-2 s-1"
     LAND_COVER_FRACTION_UNITS = (
         "fraction of grid cell area occupied by different model vegetation/land cover "
         "categories, sum is the fraction of land in gridcell",

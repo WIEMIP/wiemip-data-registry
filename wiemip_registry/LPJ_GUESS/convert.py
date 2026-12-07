@@ -205,6 +205,8 @@ class LPJ_GUESS(core.WIEAdapter):
     DECODE = False
     FRACTION_TO_PERCENT = {"burntArea"}
     PROVISIONAL_DATA = (("overshoot", "nbp"),)
+    # units attr is a bare kg m-2 s-1; standard_name says expressed_as_nitrogen
+    FIRE_N2O_UNITS = "kg N m-2 s-1"
 
     # Only the bgc run uses the dir-style prefix, and only on these variables (the
     # last six arrived 2026-11-01, the block after them 2026-11-16); the ctrl
