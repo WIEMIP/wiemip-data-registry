@@ -77,7 +77,7 @@ class ELM(core.WIEAdapter):
 
     def land_carbon_variables(self) -> list[str]:
         """Unconfirmed"""
-        return ["cLitter", "cVeg", "cSoil", "cCwd", "cOther"]
+        return ["cLitter", "cVeg", "cSoil", "cCwd"]
 
     def _get_variable(self, wiemip_variable: str) -> str:
         return self.wiemip_to_elm_variable_mapping.get(wiemip_variable, wiemip_variable)
