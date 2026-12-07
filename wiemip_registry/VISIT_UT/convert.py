@@ -59,7 +59,7 @@ class VISIT_UT(core.WIEAdapter):
 
     def land_carbon_variables(self) -> list[str]:
         """
-        Unconfirmed. Assuming cLitter, cSoil, and cVeg.
+        Assuming the following.
         """
         return ["cLitter", "cVeg", "cSoil"]
 

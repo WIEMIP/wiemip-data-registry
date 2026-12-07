@@ -37,7 +37,7 @@ class LPJmL6(core.WIEAdapter):
 
     def land_carbon_variables(self) -> list[str]:
         """
-        Unconfirmed. Assuming cLitter, cVeg, and cSoil.
+        cLitter, cVeg, and cSoil.
         """
         return ["cLitter", "cVeg", "cSoil"]
 

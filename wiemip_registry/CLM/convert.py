@@ -136,7 +136,7 @@ class CLM(core.WIEAdapter):
         """
         Confirmed by Will Wieder on 11/08/2026 to be cVeg and cSoil.
         """
-        return ["cVeg", "cSoil"]
+        return ["cVeg", "cSoil", "cCwd"]
 
     def one_pct_path(self, simulation, forcing, factorial, variable) -> str:
         if variable == "landCoverFrac":

@@ -62,9 +62,9 @@ class BiomeE(core.WIEAdapter):
 
     def land_carbon_variables(self) -> list[str]:
         """
-        Confirmed. Assuming cLitter, cVeg, and cSoil.
+        cLitter, cVeg, cSoil, plus cOther (uploaded 2026-11-16 for every run that has cVeg).
         """
-        return ["cLitter", "cVeg", "cSoil"]
+        return ["cLitter", "cVeg", "cSoil", "cCwd", "cOther"]
 
     def one_pct_path(self, simulation, forcing, factorial, variable) -> str:
         cad = "yr" if variable in self.ANNUAL or core.is_annual(variable) else "mon"
