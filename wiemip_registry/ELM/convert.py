@@ -64,7 +64,7 @@ class ELM(core.WIEAdapter):
         "nOrgSoilLayer",
         "nInorgSoilLayer",
     }
-    FRACTION_TO_PERCENT = {"burntArea"}
+    FRACTION_TO_PERCENT = {"burntArea", "sftlf"}
 
     wiemip_to_elm_variable_mapping = {
         "sftlf": "landfrac",

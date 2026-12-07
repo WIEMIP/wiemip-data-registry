@@ -182,6 +182,9 @@ class WIEAdapter(ABC):
     # uploaded as a 0-1 fraction where the request asks for %
     FRACTION_TO_PERCENT: set[str] = set()
 
+    # uploaded in % where the request asks for a 0-1 fraction
+    PERCENT_TO_FRACTION: set[str] = set()
+
     # Additional units strings used for 0–1 land cover in this model’s uploads.
     LAND_COVER_FRACTION_UNITS: tuple[str, ...] = ()
 
@@ -723,7 +726,8 @@ class WIEFile:
         Provisional data raises `ProvisionalDataError` — the file is there, but
         the group has not QA'd it. A variable in the adapter's `LAYERED_VARIABLES`
         comes back with its level dim renamed to `soil` (layer-middle depths in m).
-        Land cover and variables in `FRACTION_TO_PERCENT` come back in percent.
+        Land cover and variables in `FRACTION_TO_PERCENT` come back in percent,
+        variables in `PERCENT_TO_FRACTION` as a 0-1 fraction.
         A variable in its `SPECIES_TO_CARBON` comes back in kg C.
         """
 
@@ -785,6 +789,8 @@ class WIEFile:
                 )
         elif self.variable in self._adapter.FRACTION_TO_PERCENT:
             da = (da * 100).assign_attrs({**da.attrs, "units": "%"})
+        elif self.variable in self._adapter.PERCENT_TO_FRACTION:
+            da = (da / 100).assign_attrs({**da.attrs, "units": "1"})
         if self.variable in self._adapter.SPECIES_TO_CARBON:
             species = self.variable.removesuffix("pft")
             da = (da * const.CARBON_FRACTION_OF_SPECIES[species]).assign_attrs(da.attrs)
