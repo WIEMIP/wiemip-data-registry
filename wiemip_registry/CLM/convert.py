@@ -93,7 +93,9 @@ class CLM(core.WIEAdapter):
         "cPoolVr",
     }
 
-    FRACTION_TO_PERCENT = {"burntArea", "sftlf"}
+    # burntareapeatTotal is labelled "fraction day-1" like burntArea; both hold the
+    # fraction burned in the month (burntArea reaches 0.34)
+    FRACTION_TO_PERCENT = {"burntArea", "sftlf", "burntareapeatTotal"}
     SPECIES_TO_CARBON = {"isopr", "terp", "acetone", "methanol"}
 
     # fixed fields: every file carries `landfrac`, served from the weights' cVeg file
