@@ -104,7 +104,7 @@ class JSBACH(core.WIEAdapter):
     LAYERED_VARIABLES = {"soilT", "mrsoLayer"}
     # wetfrac as monthly (permafrost/wetland pair only)
     MONTHLY = {"wetfrac"}
-    FRACTION_TO_PERCENT = {"burntArea", "wetfrac"}
+    FRACTION_TO_PERCENT = {"burntArea", "wetfrac", "sftlf"}
     # kg N of all fire N species, not N2O alone: provisional below
     FIRE_N2O_UNITS = "kg N m-2 s-1"
     # per m2 of PFT (README, "PFT flux vs. PFT stock"): multiply by landCoverFrac before

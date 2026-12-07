@@ -142,6 +142,7 @@ class CLASSIC(core.WIEAdapter):
     MONTHLY = {"cVegpft"}
     # fixed fields: no time axis, though the land fraction file is spelled `_ann_`
     FIXED = {"sftlf"}
+    FRACTION_TO_PERCENT = {"sftlf"}
     wiemip_to_classic_variable_mapping = {
         "fCH4Fire": "fCh4Fire",
         "fN2OFire": "fN2oFire",

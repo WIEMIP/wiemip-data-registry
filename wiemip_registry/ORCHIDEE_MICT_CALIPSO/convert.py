@@ -42,6 +42,7 @@ class ORCHIDEE_MICT_CALIPSO(core.WIEAdapter):
     LAYERED_VARIABLES = {"soilT"}
 
     FIXED = {"sftlf", "Areas", "CONTFRAC", "RESOLUTION_X", "RESOLUTION_Y"}
+    FRACTION_TO_PERCENT = {"sftlf"}
 
     wiemip_to_orchidee_variable_mapping = {"sftlf": "CONTFRAC"}
 

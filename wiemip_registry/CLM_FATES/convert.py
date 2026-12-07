@@ -40,6 +40,7 @@ class CLM_FATES(core.WIEAdapter):
     FACTORIALS = _FACTORIALS
     LAYERED_VARIABLES = {"soilT", "soilIce", "soilRh", "cSoilLayers", "mrsoLayer"}
     SPECIES_TO_CARBON = {"isopr", "acetone", "methanol"}
+    PERCENT_TO_FRACTION = {"firemortalityTotal"}
 
     # overshoot band validation: global sums ~3e6 Pg yr-1 for these, ceiling is 1e6
     PROVISIONAL_DATA = (

@@ -93,7 +93,7 @@ class CLM(core.WIEAdapter):
         "cPoolVr",
     }
 
-    FRACTION_TO_PERCENT = {"burntArea"}
+    FRACTION_TO_PERCENT = {"burntArea", "sftlf"}
     SPECIES_TO_CARBON = {"isopr", "terp", "acetone", "methanol"}
 
     # fixed fields: every file carries `landfrac`, served from the weights' cVeg file
@@ -306,6 +306,10 @@ class CLM(core.WIEAdapter):
         da = self._read_one(experiment, simulation, forcing, factorial, variable)
         if variable in _NEGATED:
             da = -da
+        if variable == "cPoolVr":
+            # the files say kg C m-2, but the layers times their thickness sum to cSoil
+            # (global mean 26.77 vs 26.70 kg C m-2, stable bgc 1850): it is per m3
+            da = da.assign_attrs(units="kg C m-3")
         return da
 
     @property
