@@ -21,11 +21,16 @@ _FIXED_RUN = "stable_ctrl_deepsoc"
 
 _GLOBAL_LATITUDES = np.arange(89.5, -90, -1.0)
 
+# g and per-day strings: the superseded 2026-10 bundles
 _TO_KG_PER_SECOND = {
-    "gC/m^2/s": 1e-3,
-    "gC/m^2 tot/pft/day": 1e-3 / 86400,
-    "mm/d": 1 / 86400,
+    "kg C m-2 s-1": (1.0, "kg C m-2 s-1"),
+    "kg m-2 s-1": (1.0, "kg m-2 s-1"),
+    "gC/m^2/s": (1e-3, "kg C m-2 s-1"),
+    "gC/m^2 tot/pft/day": (1e-3 / 86400, "kg C m-2 s-1"),
+    "mm/d": (1 / 86400, "kg m-2 s-1"),
 }
+
+_NOT_MASS_FLUX_UNITS = {"1", "-", "K", "W m-2", "W/m^2"}
 
 
 class ORCHIDEE_MICT_CALIPSO(core.WIEAdapter):
@@ -44,9 +49,6 @@ class ORCHIDEE_MICT_CALIPSO(core.WIEAdapter):
     FIXED = {"sftlf", "Areas", "CONTFRAC", "RESOLUTION_X", "RESOLUTION_Y"}
 
     wiemip_to_orchidee_variable_mapping = {"sftlf": "CONTFRAC"}
-
-    def __init__(self):
-        self._units_seen: dict[str, str] = {}
 
     def land_carbon_variables(self) -> list[str]:
         return ["cVeg", "cSoil", "cLitter"]
@@ -88,19 +90,18 @@ class ORCHIDEE_MICT_CALIPSO(core.WIEAdapter):
             decode_times=self.DECODE,
         )
         da = core.mask_fill(ds[self._get_variable(variable)])
-        self._units_seen[variable] = da.attrs.get("units", "")
         if variable in self.FIXED:
             return core.rename_latlon(da, self.LAT, self.LON).transpose("lat", "lon")
+        units = da.attrs.get("units", "")
+        if core.kind_of(variable) == "flux" and units not in _NOT_MASS_FLUX_UNITS:
+            if units not in _TO_KG_PER_SECOND:
+                raise ValueError(f"{MODEL} {variable}: unknown flux units {units!r}")
+            factor, per_second = _TO_KG_PER_SECOND[units]
+            da = (da * factor).assign_attrs({**da.attrs, "units": per_second})
         da = da.drop_vars("time_centered", errors="ignore").rename(time_counter="time")
         if variable == "cSoilpft":
             da = da.sum("pool", min_count=1, keep_attrs=True)
         return core.standardize(da, self.LAT, self.LON, self._time(ds))
-
-    def to_pgc(self, total, variable):
-        units = self._units_seen.get(variable, "")
-        if core.kind_of(variable) == "flux" and units in _TO_KG_PER_SECOND:
-            total = total * _TO_KG_PER_SECOND[units]
-        return super().to_pgc(total, variable)
 
     @property
     def area_weight_path(self):
