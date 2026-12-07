@@ -107,7 +107,11 @@ MODEL_SETTINGS = {
     # per-PFT files hold 5 slots whose PFT differs by cell (pft_code): the PFT table cannot be applied
     # fFire is CO2-carbon only: fCH4Fire / fFire = 6.8 g CH4 / 452 g CO2-C per kg dry matter
     # (fire_n2o_derivation_README.md: 0.5 kg C per kg DM, CO 100 g and CH4 6.8 g per kg DM)
-    "BEPS": dict(neiva_method="latitude", ffire_basis="CO2"),
+    "BEPS": dict(
+        neiva_method="latitude",
+        ffire_basis={const.ONE_PERCENT_CO2_KEY: "CO2", "overshoot": "C"},
+    ),
+    "CLASSIC": dict(ffire_basis="CO2"),
     "LPX_Bern": dict(use_pft_flux=False),  # 30 PFTs, monthly: too large for long runs
     # 'MODEL': dict(ffire_basis='CO2'),        # if a model's fFire is CO2-carbon only
     # 'MODEL': dict(retrieve={'factorial': 'P0304'}),   # extra hub argument, if needed
@@ -496,6 +500,8 @@ def fire_emission(
         raise TypeError(f"fire_emission: unknown argument(s) {sorted(unknown)}")
     cfg = {**DEFAULTS, **MODEL_SETTINGS.get(model, {})}
     basis = override.get("ffire_basis", cfg["ffire_basis"])
+    if isinstance(basis, dict):
+        basis = basis[experiment]
     if basis not in F:
         raise ValueError(f"ffire_basis must be one of {list(F)}, not {basis!r}")
     extra = override.get("model_factor", cfg["model_factor"].get(gas, 1))
