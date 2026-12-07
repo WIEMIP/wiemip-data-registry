@@ -84,6 +84,8 @@ class CoLM(core.WIEAdapter):
             decode_times=self.DECODE,
         )
         da = core.mask_fill(ds[variable])
+        if variable == "burntArea":
+            da = (da / 12).assign_attrs(da.attrs)
         if variable in self.FIXED:
             return core.rename_latlon(da, self.LAT, self.LON)
         return core.standardize(da, self.LAT, self.LON, self._time(ds, variable))
