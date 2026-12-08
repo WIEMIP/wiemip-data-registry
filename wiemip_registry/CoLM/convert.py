@@ -27,9 +27,9 @@ class CoLM(core.WIEAdapter):
 
     def land_carbon_variables(self) -> list[str]:
         """
-        Confirmed. Assuming cLitter, cVeg, and cSoil.
+        Confirmed with Qian 12/8/2026
         """
-        return ["cLitter", "cVeg", "cSoil"]
+        return ["cLitter", "cVeg", "cSoil", "cProduct"]
 
     def _cadence(self, variable: str) -> str:
         if variable in self.FIXED:

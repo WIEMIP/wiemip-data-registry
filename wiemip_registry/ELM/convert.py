@@ -76,7 +76,7 @@ class ELM(core.WIEAdapter):
     ELM_ANNUAL = (ANNUAL | {"cOther"}) - {"wetfrac"}
 
     def land_carbon_variables(self) -> list[str]:
-        """Unconfirmed"""
+        """Confirmed with Qing Zhu 12/6/2026"""
         return ["cLitter", "cVeg", "cSoil", "cCwd"]
 
     def _get_variable(self, wiemip_variable: str) -> str:
