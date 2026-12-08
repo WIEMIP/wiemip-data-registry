@@ -135,6 +135,7 @@ class CLM(core.WIEAdapter):
     def land_carbon_variables(self) -> list[str]:
         """
         Confirmed by Will Wieder on 11/08/2026 to be cVeg and cSoil.
+        Included cCwd due to large mismatch with cumulative nbp
         """
         return ["cVeg", "cSoil", "cCwd"]
 

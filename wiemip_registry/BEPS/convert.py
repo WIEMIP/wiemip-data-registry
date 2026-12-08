@@ -15,6 +15,11 @@ _SOIL_CONFIGURATIONS = {20: "layered", 1: "bucket"}
 
 _CRUJRA_SIMULATIONS = ("hist", "hist_ctrl")
 
+# WIEMIP's fch4soil is soil uptake only, but BEPS's fch4soil is the signed upland flux
+# (mostly a source). Its positive part moves into wetCH4, as for CLM and CLM-FATES:
+# wetCH4 = wetCH4 + pos(fch4soil), fch4soil = neg(fch4soil).
+_CH4_SPLIT = ("wetCH4", "fch4soil")
+
 
 class BEPS(core.WIEAdapter):
     model = MODEL
@@ -97,7 +102,29 @@ class BEPS(core.WIEAdapter):
         soil.close()
         return ((top + bottom) / 2).tolist()
 
+    def paths(self, experiment, simulation, forcing, factorial, variable) -> list[str]:
+        if variable == "wetCH4":
+            return [
+                self.path(experiment, simulation, forcing, factorial, file_variable)
+                for file_variable in _CH4_SPLIT
+            ]
+        return [self.path(experiment, simulation, forcing, factorial, variable)]
+
     def read(
+        self, experiment, simulation, forcing, factorial, variable
+    ) -> xr.DataArray:
+        if variable not in _CH4_SPLIT:
+            return self._read_one(experiment, simulation, forcing, factorial, variable)
+        soil = self._read_one(experiment, simulation, forcing, factorial, "fch4soil")
+        if variable == "fch4soil":
+            # where() zero-fills NaN, so re-mask the ocean
+            return (
+                soil.where(soil < 0, 0).where(soil.notnull()).assign_attrs(soil.attrs)
+            )
+        wet = self._read_one(experiment, simulation, forcing, factorial, "wetCH4")
+        return (wet + soil.where(soil > 0, 0)).rename("wetCH4").assign_attrs(wet.attrs)
+
+    def _read_one(
         self, experiment, simulation, forcing, factorial, variable
     ) -> xr.DataArray:
         ds = xr.open_dataset(
