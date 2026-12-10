@@ -5,6 +5,42 @@ Newest first.
 
 ---
 
+## 2026-12-10 — baked-file audit decisions
+
+Uncommitted on `main`. Decisions are Tom's, from `wiemip-validation/docs/baked-audit-2026-12-10.md`. Nothing recomputed yet.
+
+| Commit | Change | Effect |
+|---|---|---|
+| — | New adapter flag `WRONG_UNITS`: values not in the units the upload declares; `read()` refuses it like provisional data | DLEM mrso (both experiments) no longer readable |
+| — | DLEM evapo × 2.501e6: uploaded in kg m-2 s-1, returned in W m-2 | 1pctCO2 stable bgc 1850 global mean 25.2 W m-2 |
+| — | LPJmL6 nVeg ÷ 1000: g N m-2 labelled kg, all six runs | stable bgc 1850: 2,834 → 2.83 Pg N (cVeg 800 Pg C) |
+| — | ELM and CoLM lwnet negated: positive upward, as CLM and CLM-FATES | stable bgc 1850 global mean: ELM +75.7, CoLM +71.8 W m-2 (CLM +68.9) |
+| — | LPJ-GUESS nbp × 1e4 on read until the group re-uploads; overshoot nbp stays provisional | stable bgc 1850: 4.98 Pg C/yr, against npp − rh − fFire = 4.96 |
+| — | LPJ-GUESS lai × seconds in its noleap month, every 1pctCO2 run and overshoot ctrl: the group's converter divided LAI by month length. Overshoot hist already reads their corrected `_new` file; the future runs and every laipft file were right | stable bgc 1850 global mean 6.6e-7 → 1.73 m2 m-2; overshoot ctrl 1850 1.66 (hist 1.67); every value back on `mlai.out`'s 0.001 grid |
+| — | ORCHIDEE cSoilpft, rhpft in `PER_PFT_AREA` (per m2 of PFT) | closure against cSoil and rh not yet read (Hellgate job 3965928); per-PFT weights now take a landCoverFrac on the variable's own timesteps (ORCHIDEE's is monthly) |
+| — | Provisional: BiomeE fN2O (all gaseous N loss), LPJ-GUESS fNloss (NEE column) and fNup (4–6× the other models), both experiments; ELM and LPJmL6 1pctCO2 burntArea | not readable |
+| — | Provisional: CLM fNup, both experiments. The upload is `SMINN_TO_PLANT`, the soil mineral N offered to plants each timestep: nInorgSoil / fNup = 1800.0 s (the timestep) in every cell of hh_ukesm_bgc, about 7,700× net mineralisation. No scale recovers uptake | not readable |
+| — | Provisional: LPJmL6 cVegpft, cLeafpft, cRootpft, cWoodpft, nVegpft, npppft (per m2 of PFT on 46 PFTs; landCoverFrac has 14 classes, so `PER_PFT_AREA` cannot weight them); JULES 1pctCO2 qle (all 48 uploads are 458,507 bytes; the three read hold no finite value) | not readable |
+| — | New adapter switch `MASK_ZERO_WEIGHT_CELLS`, on for DLEM and CLM: `read()` masks the cells the model's weights exclude, where both upload 0 instead of a fill. Fixed fields (landCoverFrac, sftlf) are left alone | stable bgc cVeg and gpp: global sums and means bit-identical; DLEM first-year NaN cells 0 → 2,308,860, CLM cVeg 0 → 455,892 |
+
+---
+
+## 2026-12-08 — land carbon confirmations, BEPS CH₄ split
+
+On `main`. Validation bands and finalized BEPS methane not yet recomputed.
+
+| Commit | Change | Effect |
+|---|---|---|
+| `fcedb37` | BEPS CH₄ re-split: wetCH4 = wetCH4 + pos(fch4soil), fch4soil = neg(fch4soil) | UKESM cou baseline, first decade: wetCH4 13.1 → 69.7, fch4soil 49.5 → −7.1 Tg/yr; wetCH4 + fch4soil unchanged |
+| `fcedb37` | CLM land carbon: docstring notes why cCwd is included | none (cCwd added in `ac8c4d4`) |
+| `9484629` | CoLM land carbon adds cProduct (confirmed with Qian, 12-08) | closure not yet recomputed |
+| `9484629` | ELM land carbon (cLitter + cVeg + cSoil + cCwd) confirmed with Qing Zhu (12-06) | none |
+
+- BEPS figures: `figures/beps_ch4_split_2026-12-08/` (`plotting_scripts/plot_beps_ch4_split.py`); Hellgate run dir `wiemip_validation/code/beps_ch4_split_20261208/`.
+- A negative BEPS wetCH4 stays in wetCH4 (unlike CLM). The `fch4tempwetEmp` option was not used: only 15 of 27 runs have it.
+
+---
+
 ## 2026-12-07 — audit fixes
 
 All on `main`, deployed to the hub (the deploy clears the hub CSV cache).
@@ -39,7 +75,7 @@ The basis change scales all three gases by the NEIVA ratio CO2-C basis / total-C
 | crop residue (CLASSIC only) | 1.153 | 1.150 | +15% | — |
 
 - BEPS 1pctCO2 is unchanged: it has been CO2-C since `8b7b953` (11-24).
-- Peat (×1.39) is not used by either model's mapping.
+- Peat (×1.39) does not apply to CLASSIC or BEPS: neither mapping has a peat PFT (BEPS uses the latitude method). Peat enters only for LPX-Bern, LPJ-GUESS and LPJmL6, through their peat PFTs; burnt-area peat (`burntareapeatTotal`) is not used.
 - Tropical-forest N₂O borrows the temperate value in NEIVA, so its implied CO2-C share differs slightly from CH₄'s.
 - CLASSIC 1pctCO2 (33 files) and BEPS overshoot (21 files) `_neiva` files were regenerated and uploaded today.
 
@@ -92,19 +128,42 @@ All recomputed in bands/grid (B1 freshness check, 2026-12-07). Finalized-file ga
 | ORCHIDEE overshoot GPP 180 Pg C/yr in 2024 vs 103 in 1pctCO2 1850 | Fine; different spinup, and 1850 GPP shouldn't equal 2024 GPP |
 | NEIVA files for CLASSIC 1pctCO2 and BEPS overshoot | Regenerate from the latest registry commit (done) |
 
-## Decision log, 2026-10-21 → 2026-12-04
+## Decision log, 2026-10-21 → 2026-12-10
 
 From Tom's messages in past sessions. Newest first. Superseded decisions are marked.
 
 | Date | Model / topic | Decision |
 |---|---|---|
+| 12-10 | Factorials vs baseline | Every model's factorials accepted as uploaded, drift included: a model run without a process is hard to spin up. BEPS shows drift in some factorial piControls over 150 years (noFire +29, noFire_noPermafrost +75, noNitrogen +323, noNitrogen_noPermafrost +520 Pg C; baseline −2). Also accepted: ELM noFire starts at +66% land C (5,134 vs 3,086 Pg C) with +58 Pg C ctrl drift; LPJmL6 noNitrogen ctrl starts 29 Pg C below its bgc/cou |
+| 12-10 | JSBACH factorials | noFire/noNitrogen are fixed-veg runs against the pmf baseline: has to be this way with the new baseline (Becky handling it) |
+| 12-10 | CLM factorials | noFire/noNitrogen are `flat` runs against the `hh` baseline: fine, hh only affects wetland variables |
+| 12-10 | CLM fNup | Provisional: it is the mineral N pool per timestep, not uptake |
+| 12-10 | LPJ-EOSIM noPermafrost wetfrac | Over 100% where the water table is above the surface (no clamp without PERMAFROST); kept in the registry as uploaded |
+| 12-10 | LPJmL6 per-PFT | Provisional (per m2 of PFT, PFT axis does not match landCoverFrac) |
+| 12-10 | JULES qle | Provisional: 1pctCO2 uploads are empty |
+| 12-10 | Ocean zeros | DLEM and CLM zero-weight cells masked in read() |
+| 12-10 | DLEM | evapo converted kg m-2 s-1 → W m-2; mrso flagged `WRONG_UNITS` (new flag) |
+| 12-10 | LPJmL6 nVeg | ÷ 1000, every run |
+| 12-10 | lwnet | Positive upward for every model: ELM and CoLM negated |
+| 12-10 | LPJ-GUESS lai | Data are good, the conversion was not: × seconds in month on read (1pctCO2, overshoot ctrl), not provisional |
+| 12-10 | LPJ-GUESS | nbp × 1e4 until the re-upload; fNloss and fNup provisional; per-PFT basis and nVegpft/nLitterpft/rhpft units left as uploaded (the group can't regenerate) |
+| 12-10 | BiomeE fN2O | Provisional: it is all gaseous N loss |
+| 12-10 | LPJ-EOSIM fire | firesizeTotal, firedurationTotal, firerosTotal (undeclared 1e20 fill) deleted from the bucket: 192 uploads, 151 finalized files |
+| 12-10 | Burnt area over 100% | ELM burntArea and burntareaTotal (up to 496% a month; ×1800 unconfirmed, asked Qing Zhu) and LPJmL6 burntArea (fraction of natural vegetation, reaches 2.0) provisional. CLASSIC burntareaPft left as uploaded |
+| 12-10 | TEM wetCH4 | Scenario files spanning 1850–2300 left as uploaded |
+| 12-10 | BVOC | read() returns kg C by design; source bases confirmed with the groups |
+| 12-10 | fFire | Means C for every model |
+| 12-10 | Ignored | CLASSIC nLitterpft and fNnitri, CLM fdepth sign, firenrTotal, EDv3 tas zeros, CLM-FATES tcan, unlabelled pool/pft levels, CLASSIC fFire CO2-vs-C, fire per-PFT closure, ELM N budget, LPJmL6 nInorgSoil, layer/pool closure, BEPS isopr, LPX-Bern fCH4Fire, JSBACH fN2O (no fertilizer) |
+| 12-08 | BEPS CH₄ | wetCH4 = wetCH4 + pos(fch4soil), fch4soil = neg(fch4soil) (`fcedb37`); supersedes 11-22 |
+| 12-08 | CoLM land carbon | cLitter + cVeg + cSoil + cProduct, confirmed with Qian (`9484629`) |
+| 12-06 | ELM land carbon | cLitter + cVeg + cSoil + cCwd, confirmed with Qing Zhu (`9484629`) |
 | 12-04 | VISIT-UT wetCH4 | Provisional for VL, L, HL: those scenarios' history doesn't match the hist run |
 | 12-02 | All | Registry aggregation follows each model's README (`99000cd`): JSBACH full cell area, CLM-FATES 5 pools. READMEs on the bucket audited per model against uploaded validation data |
 | 12-01 | JULES | Old fire versions (e.g. Fire0304) deleted from bucket and registry; P0317 is the fire setting in both experiments. Overshoot keeps noFire + P0317; 1pctCO2 keeps all factorials except the old fire version (per Eleanor) |
 | 12-01 | JSBACH CH₄ | ch4 includes uptake: wetCH4 = positive(ch4), fch4soil = negative(ch4); variables not cleanly defined |
 | 12-01 | Units | Ad-hoc molecular-weight conversions migrated to `periodictable` (`f3eea2d`) |
 | 11-30 | VISIT-UT | ch4, wetCH4, wetfrac provisional for every scenario except ml, ml-ctap, ctrl (≈40% step at the hist/scenario seam) |
-| 11-22 | BEPS fch4soil | Request defines it as soil uptake (negative); BEPS README calls it the upland part of the CH₄ flux. Asked the group whether to keep only negative values | answer: no. 
+| 11-22 | BEPS fch4soil | Request defines it as soil uptake (negative); BEPS README calls it the upland part of the CH₄ flux. Asked the group whether to keep only negative values | answer: no. (superseded 12-08)
 | 11-21 | BEPS | README describes every variable per the request; passes QA |
 | 11-20 | NEIVA | fN2OFire_neiva / fCH4Fire_neiva added to the variable request ("computed by applying NEIVA emission factors in postprocessing") |
 | 11-19 | JSBACH | 1pctCO2 baseline = dynVeg_wetlands_permafrost (group: it has all processes); previous baseline was fixed vegetation |
@@ -114,7 +173,7 @@ From Tom's messages in past sessions. Newest first. Superseded decisions are mar
 | 11-17 | ScenarioMIP | Stabilization-pathway CO2 must be the MWE profile |
 | 11-16 | Drivers | CRU-JRA ends 2023; scenarios start 2024 |
 | 11-13 | JSBACH | cSoilFrozen added to land carbon, only for runs that have it (baseline) |
-| 11-12 | BiomeE | Fix overshoot hist cVegpft (÷12) and burntArea (×12) in the registry; ask Paul to re-upload |
+| 11-12 | BiomeE | Fix overshoot hist cVegpft (×12) and burntArea (÷12) in the registry; ask Paul to re-upload |
 | 11-09 | CLASSIC / CLM | CLASSIC burnt-area total mapped to burntArea. CLM burntAreaTotal provisional (CLM reports burntArea) |
 | 11-09 | CLM | noNitrogen N fluxes removed (provisional); noNitrogen fNleach deleted from bucket. Emailed CLM about large noFire/noNitrogen wetCH4 |
 | 11-04 | BiomeE | Litter fluxes (fWoodLitter, fRootLitter, fVegLitter, fLeafLitter) provisional in both experiments. Time axis fixed in the registry |
@@ -142,17 +201,17 @@ Land carbon = the adapter's `land_carbon_variables()`. Closure = (Δstock − cu
 
 | Model | Land carbon | Closure | Notes |
 |---|---|---|---|
-| BEPS | cVeg + cSoil | −4.5% | cSoil includes litter, SOM, DOC (README), so cLitter is left out. fFire CO2-C in 1pctCO2, total C in overshoot. NEIVA by latitude (per-PFT slots vary by cell). Own fire N₂O is N mass. BVOCs provisional. fch4soil sign/definition asked of the group (11-22) |
+| BEPS | cVeg + cSoil | −4.5% | cSoil includes litter, SOM, DOC (README), so cLitter is left out. fFire CO2-C in 1pctCO2, total C in overshoot. NEIVA by latitude (per-PFT slots vary by cell). Own fire N₂O is N mass. BVOCs provisional. fch4soil is the signed upland flux: positive part moved into wetCH4 (`fcedb37`) |
 | BiomeE | cLitter + cVeg + cSoil + cCwd | −1.5% | cCwd added 12-07 (`ac8c4d4`; was −10.0% with three pools). cOther is inside cVeg (cVeg − cLeaf − cWood − cRoot = cOther, 12-07), so not added (`fb965cb`). Fire is annual, spread evenly over months. Litter fluxes provisional. Overshoot futures provisional (`5ba83da`) |
 | CARDAMOM-JPL | cVeg + cLitter + cCwd + cSoilAbove1m | −7.5% | |
 | CLASSIC | cLitter + cSoil + cVeg | 0.0% | fFire is CO2-C and includes LUC fires. Per-PFT values are per PFT area. Own `fN2O` = nit + denit + fire summed across N and N₂O labels (ignored). QA: some outlier flags (alt, fndep) checked by eye; mrso large in some runs |
 | CLM | cVeg + cSoil + cCwd | −0.2% | cCwd (232 Pg) added 12-07 (`ac8c4d4`; was −18.0% without it). cSoil includes litter. `cPoolVr` is kg C m-3. burntAreaTotal provisional (burntArea used). noNitrogen N fluxes removed. QA: fNup magnitudes odd, fFireLitter all zero, DOC flux negative |
 | CLM-FATES | cLitter + cVeg + cSoil + cCwd + cOther | +19.4% | Group-confirmed. No landfrac uploaded; weighted by full cell area (~2–4% high), settled. Hist starts 1851 (1850 missing). firemortalityTotal uploaded in % |
-| CoLM | cLitter + cVeg + cSoil | −5.6% | Fire module runs yearly: burntArea is the annual burned fraction (now ÷12), fFire all in December (monthly fire and NEIVA timing meaningless; annual is fine). Monthly stamps mid-month, correct |
+| CoLM | cLitter + cVeg + cSoil + cProduct | −5.6% (before cProduct) | Confirmed with Qian (12-08). Fire module runs yearly: burntArea is the annual burned fraction (now ÷12), fFire all in December (monthly fire and NEIVA timing meaningless; annual is fine). Monthly stamps mid-month, correct |
 | DLEM | cLitter + cVeg + cSoil | −0.1% | QA: small submission, all in bounds; some cProduct outputs, possibly a misconfiguration |
 | DVM-DOS-TEM | cVeg + cSoil + cCwd | — | No nbp for the closure run; no fFire uploaded (fFireCveg only). Layer thickness varies in time and space: never compare layers by index |
 | EDv3 | cVeg + cSoil | −1.1% | 1pctCO2 clipped to 1850–2000 |
-| ELM | cLitter + cVeg + cSoil + cCwd | −9.9% | cOther is inside cVeg (cVeg − cLeaf − cWood − cRoot = cOther, 12-07), so not added. nbp sits ~0.7 Pg C/yr below npp − rh − fFire from 1850 (unexplained; fNHarvest all zero). Fire excludes peat |
+| ELM | cLitter + cVeg + cSoil + cCwd | −9.9% | Confirmed with Qing Zhu (12-06). cOther is inside cVeg (cVeg − cLeaf − cWood − cRoot = cOther, 12-07), so not added. nbp sits ~0.7 Pg C/yr below npp − rh − fFire from 1850 (unexplained; fNHarvest all zero). Fire excludes peat |
 | JSBACH | cLitter + cVeg + cSoil (+ cSoilFrozen in baseline) | −0.4% | Confirmed with Beiyao Xu (Aug 7). 1pctCO2 baseline = dynVeg_wetlands_permafrost since 11-19. Full cell area weights per README (sftlf NaN on 151 data cells). Per-PFT values per PFT area. Own fire N₂O is all fire N species, provisional. N pools/fluxes of the permafrost/wetland pair provisional. ch4 includes uptake |
 | JULES | cVeg + cSoil | +0.8% | Fire setting P0317 is the baseline in both experiments; old fire versions deleted. Some runs report fluxes per year (converted in `read()`). BVOCs kg C (confirmed). fFirepft annual. NEIVA by latitude for every run. Per-PFT values per PFT area |
 | LPJ-EOSIM | cLitter + cVeg + cSoil | +0.1% | |
@@ -164,16 +223,6 @@ Land carbon = the adapter's `land_carbon_variables()`. Closure = (Δstock − cu
 | VISIT-UT | cLitter + cVeg + cSoil | +0.7% | Hist year labels look one year late (GPP matches CLM-FATES at lag +1); axis starts 1851.04 "years since AD 0". Group will not run new simulations. ch4, wetCH4, wetfrac provisional for every scenario except ml, ml-ctap, ctrl (≈40% step vs hist). Overshoot fFire ÷1000. 1pctCO2 clipped to 1850–2000 |
 
 ---
-
-## Open
-
-- ELM: cOther settled from data (inside cVeg). Open: what nbp loses beyond npp − rh − fFire (~0.7 Pg C/yr, 91 Pg by 2000 in stable/bgc).
-- LPJ-GUESS: 1pctCO2 nbp re-upload; overshoot evapo/mrso/SoilT re-upload.
-- `pin-1e19743` driver on Hellgate: confirm it ended `DONE`.
-- `tickets/finalized-units.md`: bake writes request units without checking `read()`'s units. BVOCs are latent (registry kg C, bake labels species); none baked yet.
-- `tickets/gas-mass-labels.md`: viewer infers CH₄ vs C and N₂O vs N labels from variable names.
-- `tickets/annual-means.md`: annual means weight months equally, not by duration.
-- `wiemip-validation/tickets/10-float32-weights.md`: global sums in float32, up to 0.02%; land with the next full recompute.
 
 ## Evidence
 
