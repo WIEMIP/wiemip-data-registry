@@ -12,6 +12,9 @@ _OUTPUT = DATA_ROOT
 
 _ONE_PCT_YEARS = slice("1850", "2000")
 
+# labelled kg N m-2 but holds g N m-2: 2,800-4,000 Pg N globally in all six runs
+_GRAMS_LABELLED_KILOGRAMS = {"nVeg"}
+
 
 # Token suffixes the run dir AND trails the cadence in the filename:
 # ukesm_cou_noNitrogen/LPJmL6_ukesm_cou_albedo_mon_noNitrogen_05.nc
@@ -34,6 +37,20 @@ class LPJmL6(core.WIEAdapter):
         "nInorgSoilLayer",
     }
     FRACTION_TO_PERCENT = {"burntArea"}
+    # a fraction of natural vegetation that reaches 2.0: 19-25 Mkm2 burnt a year
+    PROVISIONAL_DATA = (("1pctCO2", "burntArea"),) + tuple(
+        # per m2 of PFT (sum of cVegpft is 2.0-2.3x cVeg), on 46 PFTs where
+        # landCoverFrac has 14 classes, so PER_PFT_AREA cannot weight them
+        ("1pctCO2", variable)
+        for variable in (
+            "cVegpft",
+            "cLeafpft",
+            "cRootpft",
+            "cWoodpft",
+            "nVegpft",
+            "npppft",
+        )
+    )
 
     def land_carbon_variables(self) -> list[str]:
         """
@@ -84,6 +101,8 @@ class LPJmL6(core.WIEAdapter):
             decode_times=self.DECODE,
         )
         da = core.mask_fill(ds[self._get_variable(variable)])
+        if variable in _GRAMS_LABELLED_KILOGRAMS:
+            da = (da / 1000).assign_attrs(da.attrs)
         da = core.standardize(da, self.LAT, self.LON, self._time(ds))
         if experiment == ONE_PERCENT_CO2_KEY:
             da = da.sel(time=_ONE_PCT_YEARS)

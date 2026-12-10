@@ -11,6 +11,9 @@ _OUTPUT = DATA_ROOT
 
 _CRUJRA_FORCED_SIMULATIONS = ("hist", "ctrl")
 
+# uploaded positive downward; CLM and CLM-FATES upload lwnet positive upward
+_NEGATED = {"lwnet"}
+
 
 class CoLM(core.WIEAdapter):
     model = MODEL
@@ -86,6 +89,8 @@ class CoLM(core.WIEAdapter):
         da = core.mask_fill(ds[variable])
         if variable == "burntArea":
             da = (da / 12).assign_attrs(da.attrs)
+        if variable in _NEGATED:
+            da = (-da).assign_attrs(da.attrs)
         if variable in self.FIXED:
             return core.rename_latlon(da, self.LAT, self.LON)
         return core.standardize(da, self.LAT, self.LON, self._time(ds, variable))

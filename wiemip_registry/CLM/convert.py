@@ -100,9 +100,15 @@ class CLM(core.WIEAdapter):
 
     # fixed fields: every file carries `landfrac`, served from the weights' cVeg file
     FIXED = {"sftlf", "landCoverFrac"}
+    # pools and fluxes hold 0 over the ocean
+    MASK_ZERO_WEIGHT_CELLS = True
 
     # overshoot band validation: global sums ~1e11 for these, ceiling is 1e6
+    # fNup is SMINN_TO_PLANT, the mineral N offered to plants each timestep and not
+    # their uptake: nInorgSoil / fNup is 1800 s, the model timestep, in every cell
     PROVISIONAL_DATA = (
+        ("overshoot", "fNup"),
+        ("1pctCO2", "fNup"),
         ("overshoot", "LWalbedo"),
         ("overshoot", "albedo"),
         ("overshoot", "fpar"),

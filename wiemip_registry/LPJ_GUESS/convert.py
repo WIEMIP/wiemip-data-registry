@@ -187,6 +187,14 @@ _FACTORIAL_UPLOADED_IN_KG = {("noNitrogen", "terp")}
 # (experiment, simulation, factorial, variable): the 2026-11-01 baseline bgc terp
 _RUN_UPLOADED_IN_KG = {("1pctCO2", "bgc", "baseline", "terp")}
 _CH4_SCALE = 1e-3
+# nbp carries a per-hectare factor on a per-m2 number: (npp - rh - fFire) / nbp is
+# 9970-10000 in all 11 runs. Scaled on read until LPJ-GUESS re-uploads.
+_NBP_SCALE = 1e4
+# lai was divided by the seconds in its noleap month on conversion, in every 1pctCO2
+# run and in overshoot ctrl (hist reads the group's corrected _new re-upload, which is
+# exactly old x seconds-in-month). Multiplying back puts every value on mlai.out's
+# 0.001 grid. The other overshoot runs and every laipft file were converted correctly.
+_NOLEAP_DAYS_IN_MONTH = np.array([31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31])
 # LPJ-GUESS writes CH4 as carbon, g CH4-C m-2 summed per month; x CH4_PER_CARBON is CH4 mass.
 
 
@@ -204,7 +212,13 @@ class LPJ_GUESS(core.WIEAdapter):
     LAT, LON = "lat", "lon"
     DECODE = False
     FRACTION_TO_PERCENT = {"burntArea"}
-    PROVISIONAL_DATA = (("overshoot", "nbp"),)
+    # fNloss is the NEE column of nflux.out (negative in every run), fNup is 4-6x the
+    # other models'.
+    PROVISIONAL_DATA = (("overshoot", "nbp"),) + tuple(
+        (experiment, variable)
+        for experiment in ("1pctCO2", "overshoot")
+        for variable in ("fNloss", "fNup")
+    )
     # units attr is a bare kg m-2 s-1; standard_name says expressed_as_nitrogen
     FIRE_N2O_UNITS = "kg N m-2 s-1"
 
@@ -447,6 +461,18 @@ class LPJ_GUESS(core.WIEAdapter):
             da = da * _SCALE[variable]
         if variable in ("ch4", "wetCH4"):
             da = da * _CH4_SCALE * CH4_PER_CARBON
+        if variable == "nbp":
+            da = da * _NBP_SCALE
+        lai_divided_by_seconds = experiment == "1pctCO2" or (
+            experiment == "overshoot" and simulation == "ctrl"
+        )
+        if variable == "lai" and lai_divided_by_seconds:
+            # noleap month of each step; datetime64 [M] counts months from 1970-01
+            month_of_year = self._time(ds).astype("datetime64[M]").astype(int) % 12
+            seconds_in_month = _NOLEAP_DAYS_IN_MONTH[month_of_year] * 86400.0
+            da = da * xr.DataArray(
+                seconds_in_month, dims="time", coords={"time": da["time"]}
+            )
         da.attrs["units"] = file_units
         return core.standardize(da, self.LAT, self.LON, self._time(ds))
 

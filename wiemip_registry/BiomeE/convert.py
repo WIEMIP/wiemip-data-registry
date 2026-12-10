@@ -43,6 +43,8 @@ class BiomeE(core.WIEAdapter):
         for experiment in ("1pctCO2", "overshoot")
         for variable in (
             "ch4",
+            # all gaseous N loss, not N2O: fN2O + fNleach = fNloss
+            "fN2O",
             "fWoodLitter",
             "fRootLitter",
             "fVegLitter",

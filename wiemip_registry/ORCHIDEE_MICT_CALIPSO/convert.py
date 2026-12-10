@@ -48,6 +48,8 @@ class ORCHIDEE_MICT_CALIPSO(core.WIEAdapter):
 
     FIXED = {"sftlf", "Areas", "CONTFRAC", "RESOLUTION_X", "RESOLUTION_Y"}
     FRACTION_TO_PERCENT = {"sftlf"}
+    # sum over PFTs is 6.7-7.8x the grid-cell variable, 1.000 once weighted by landCoverFrac
+    PER_PFT_AREA = {"cSoilpft", "rhpft"}
 
     wiemip_to_orchidee_variable_mapping = {"sftlf": "CONTFRAC"}
 

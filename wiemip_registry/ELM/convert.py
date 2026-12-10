@@ -24,6 +24,9 @@ _UNDECLARED_FILL = 1e20
 _TIMESTEP_SECONDS = 1800.0
 _SHORT_BY_ONE_TIMESTEP = {"burntArea", "burntareaTotal"}
 
+# uploaded positive downward; CLM and CLM-FATES upload lwnet positive upward
+_NEGATED = {"lwnet"}
+
 # pulled directly from their layered files
 _SOIL_LAYER_DEPTHS = (
     0.007101,
@@ -65,6 +68,9 @@ class ELM(core.WIEAdapter):
         "nInorgSoilLayer",
     }
     FRACTION_TO_PERCENT = {"burntArea", "sftlf"}
+    # cells burn up to 496% in a month, and the x1800 is not confirmed by E3SM:
+    # if the upload is the rate x the 1800 s timestep, x(days x 48) is right instead
+    PROVISIONAL_DATA = (("1pctCO2", "burntArea"), ("1pctCO2", "burntareaTotal"))
 
     wiemip_to_elm_variable_mapping = {
         "sftlf": "landfrac",
@@ -109,6 +115,8 @@ class ELM(core.WIEAdapter):
         da = da.where(da < _UNDECLARED_FILL)
         if variable in _SHORT_BY_ONE_TIMESTEP:
             da = (da * _TIMESTEP_SECONDS).assign_attrs(da.attrs)
+        if variable in _NEGATED:
+            da = (-da).assign_attrs(da.attrs)
         if variable in self.FIXED:
             return core.rename_latlon(da, self.LAT, self.LON)
         if variable in self.LAYERED_VARIABLES:

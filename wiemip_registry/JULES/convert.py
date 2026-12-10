@@ -58,27 +58,32 @@ class JULES(core.WIEAdapter):
     DECODE = True
     FACTORIALS = _FACTORIALS
     OVERSHOOT_FACTORIALS = _OVERSHOOT_CONFIGS
-    PROVISIONAL_DATA = tuple(
-        ("1pctCO2", variable, factorial)
-        for variable, factorial in (
-            ("methanol", "addPermafrostC"),
-            ("methanolpft", "Fire0304"),
-            ("methanolpft", "baseline"),
-            ("terppft", "baseline"),
-            ("fNloss", "noFire_noNitrogen"),
+    # qle: all 48 1pctCO2 uploads (2026-11-27) are 458,507 bytes and hold no finite value
+    PROVISIONAL_DATA = (
+        (("1pctCO2", "qle"),)
+        + tuple(
+            ("1pctCO2", variable, factorial)
+            for variable, factorial in (
+                ("methanol", "addPermafrostC"),
+                ("methanolpft", "Fire0304"),
+                ("methanolpft", "baseline"),
+                ("terppft", "baseline"),
+                ("fNloss", "noFire_noNitrogen"),
+            )
         )
-    ) + tuple(
-        ("overshoot", variable, "noFire", "vl", "gfdl")
-        for variable in (
-            "acetonepft",
-            "burntareaPft",
-            "cVegpft",
-            "fFirepft",
-            "gpppft",
-            "isoprpft",
-            "laipft",
-            "methanolpft",
-            "terppft",
+        + tuple(
+            ("overshoot", variable, "noFire", "vl", "gfdl")
+            for variable in (
+                "acetonepft",
+                "burntareaPft",
+                "cVegpft",
+                "fFirepft",
+                "gpppft",
+                "isoprpft",
+                "laipft",
+                "methanolpft",
+                "terppft",
+            )
         )
     )
     LAYERED_VARIABLES = {

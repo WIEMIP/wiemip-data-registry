@@ -13,6 +13,10 @@ _OUTPUT = DATA_ROOT
 
 _OVERSHOOT_NO_FORCING_TOKEN = ("ctrl", "hist", "hist_ctrl")
 
+_LATENT_HEAT_VAPORIZATION = 2.501e6  # J kg-1
+# uploaded in kg m-2 s-1 where the request asks for W m-2
+_WATER_FLUX_AS_LATENT_HEAT = {"evapo"}
+
 
 class DLEM(core.WIEAdapter):
     model = MODEL
@@ -23,6 +27,11 @@ class DLEM(core.WIEAdapter):
     # fixed fields: one loose file (2026-11-04) serves every overshoot run, single
     # time step = 2023, 9 land-cover classes on `land_cover` (names in flag_meanings)
     FIXED = {"landCoverFrac"}
+    # pools and fluxes hold 0 over the ocean
+    MASK_ZERO_WEIGHT_CELLS = True
+
+    # labelled kg m-2 but max 0.244 and median 0, where the other models hold 1e2-1e3
+    WRONG_UNITS = (("1pctCO2", "mrso"), ("overshoot", "mrso"))
 
     wiemip_to_dlem_variable_mapping = {
         "fFireLitter": "fFireCLitter",
@@ -131,6 +140,10 @@ class DLEM(core.WIEAdapter):
             da = core.rename_latlon(da, self.LAT, self.LON)
             return da.transpose("lat", "lon", ...).rename(variable)
         da = core.mask_fill(ds[self._get_variable(variable)])
+        if variable in _WATER_FLUX_AS_LATENT_HEAT:
+            da = (da * _LATENT_HEAT_VAPORIZATION).assign_attrs(
+                {**da.attrs, "units": "W m-2"}
+            )
         return core.standardize(da, self.LAT, self.LON, self._time(ds))
 
     @property

@@ -177,6 +177,14 @@ class WIEAdapter(ABC):
     # (experiment, variable, factorial, simulation, forcing) to flag one run only
     PROVISIONAL_DATA: tuple[tuple[str, ...], ...] = ()
 
+    # data whose values are not in the units the upload declares, flagged the same
+    # three ways as PROVISIONAL_DATA and refused by read() the same way
+    WRONG_UNITS: tuple[tuple[str, ...], ...] = ()
+
+    # the upload holds 0, not a fill, in the cells its weights exclude (ocean):
+    # read() masks them, bar the adapter's FIXED fields
+    MASK_ZERO_WEIGHT_CELLS: bool = False
+
     LAYERED_VARIABLES: set[str] = set()
 
     # uploaded as a 0-1 fraction where the request asks for %
@@ -221,7 +229,22 @@ class WIEAdapter(ABC):
 
     @property
     def provisional_data(self) -> tuple[tuple[str, ...], ...]:
-        return tuple(self.PROVISIONAL_DATA)
+        return tuple(self.PROVISIONAL_DATA) + tuple(self.WRONG_UNITS)
+
+    def has_wrong_units(
+        self,
+        experiment: str,
+        variable: str,
+        factorial: str | None = None,
+        simulation: str | None = None,
+        forcing: str | None = None,
+    ) -> bool:
+        flagged = tuple(self.WRONG_UNITS)
+        return (
+            (experiment, variable) in flagged
+            or (experiment, variable, factorial) in flagged
+            or (experiment, variable, factorial, simulation, forcing) in flagged
+        )
 
     def is_provisional(
         self,
@@ -761,6 +784,14 @@ class WIEFile:
             self.factorial,
             self.variable,
         )
+        if self._adapter.MASK_ZERO_WEIGHT_CELLS and self.variable not in getattr(
+            self._adapter, "FIXED", ()
+        ):
+            # a cell the weights do not name stays as it is
+            weighted = (self._adapter.weights() > 0).reindex(
+                lat=da["lat"], lon=da["lon"], fill_value=True
+            )
+            da = da.where(weighted)
         if self.variable in self._adapter.LAYERED_VARIABLES:
             da = self._standardize_layers(da)
         if self.variable == "landCoverFrac" or (
@@ -857,8 +888,17 @@ class WIEFile:
         )
         fraction = fraction.sel(lat=da["lat"].values, lon=da["lon"].values)
 
-        # landCoverFrac is annual: every timestep takes the fractions of its own year
-        if "time" in fraction.dims:
+        # landCoverFrac on the variable's own timesteps is taken step for step; an
+        # annual one gives every timestep the fractions of its own year
+        fraction_times = (
+            pd.Index(fraction["time"].values) if "time" in fraction.dims else None
+        )
+        if (
+            fraction_times is not None
+            and pd.Index(da["time"].values).isin(fraction_times).all()
+        ):
+            fraction = fraction.sel(time=da["time"].values)
+        elif fraction_times is not None:
             fraction_years = pd.Index(fraction["time"].dt.year.values)
             if not fraction_years.is_unique:
                 raise ValueError(
@@ -882,19 +922,28 @@ class WIEFile:
         per (experiment, variable, factorial), or per run with simulation and forcing
         added, and applies to every request it covers without touching the adapter's
         own code."""
-        if self._adapter.is_provisional(
+        run = (
             self.experiment,
             self.variable,
             self.factorial,
             self.simulation,
             self.forcing,
-        ):
+        )
+        if not self._adapter.is_provisional(*run):
+            return
+        if self._adapter.has_wrong_units(*run):
             raise ProvisionalDataError(
                 f"{self.model} {self.variable} ({self.experiment}, "
-                f"{self.factorial or 'baseline'}) is PROVISIONAL: "
-                f"the group has flagged it as not yet QA'd, so the registry treats it "
-                f"as missing. Ask the group before using it."
+                f"{self.factorial or 'baseline'}) has WRONG UNITS: its values are not "
+                f"in the units the upload declares, so the registry treats it as "
+                f"missing."
             )
+        raise ProvisionalDataError(
+            f"{self.model} {self.variable} ({self.experiment}, "
+            f"{self.factorial or 'baseline'}) is PROVISIONAL: "
+            f"the group has flagged it as not yet QA'd, so the registry treats it "
+            f"as missing. Ask the group before using it."
+        )
 
     @ensure_valid
     def exists(self):
