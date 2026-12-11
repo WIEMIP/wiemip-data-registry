@@ -5,6 +5,14 @@ Newest first.
 
 ---
 
+## 2026-12-11 — ELM burnt area confirmed
+
+| Commit | Change | Effect |
+|---|---|---|
+| — | ELM burntArea and burntareaTotal no longer provisional: the ELM group confirmed the × 1800 (ELM's timestep is 30 min). Values are unchanged, the × 1800 was already applied on read | 1pctCO2 burntArea and burntareaTotal readable again; cells still reach 496% a month |
+
+---
+
 ## 2026-12-10 — baked-file audit decisions
 
 Uncommitted on `main`. Decisions are Tom's, from `wiemip-validation/docs/baked-audit-2026-12-10.md`. Nothing recomputed yet.
@@ -150,6 +158,7 @@ From Tom's messages in past sessions. Newest first. Superseded decisions are mar
 | 12-10 | BiomeE fN2O | Provisional: it is all gaseous N loss |
 | 12-10 | LPJ-EOSIM fire | firesizeTotal, firedurationTotal, firerosTotal (undeclared 1e20 fill) deleted from the bucket: 192 uploads, 151 finalized files |
 | 12-10 | Burnt area over 100% | ELM burntArea and burntareaTotal (up to 496% a month; ×1800 unconfirmed, asked Qing Zhu) and LPJmL6 burntArea (fraction of natural vegetation, reaches 2.0) provisional. CLASSIC burntareaPft left as uploaded |
+| 12-11 | ELM burnt area | × 1800 confirmed by the ELM group (30 min timestep); provisional flag dropped |
 | 12-10 | TEM wetCH4 | Scenario files spanning 1850–2300 left as uploaded |
 | 12-10 | BVOC | read() returns kg C by design; source bases confirmed with the groups |
 | 12-10 | fFire | Means C for every model |

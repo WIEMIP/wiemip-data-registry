@@ -5,7 +5,8 @@ replaced the baseline bgc/ctrl and added ukesm cou/rad. ELM uploaded no cHarvest
 the NMIP3 files deleted from the bucket on 2026-12-01.
 
 burntArea and burntareaTotal were uploaded one 1800 s timestep short: E3SM labels
-FAREA_BURNED "timestep fractional area burned" but computes it per second.
+FAREA_BURNED "timestep fractional area burned" but computes it per second. The ELM
+group confirmed the x1800 (ELM's timestep is 30 min) on 2026-12-11.
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ _OUTPUT = DATA_ROOT
 
 _UNDECLARED_FILL = 1e20
 
+# ELM's 30 min timestep; the x1800 on burnt area is confirmed by the ELM group
 _TIMESTEP_SECONDS = 1800.0
 _SHORT_BY_ONE_TIMESTEP = {"burntArea", "burntareaTotal"}
 
@@ -68,9 +70,6 @@ class ELM(core.WIEAdapter):
         "nInorgSoilLayer",
     }
     FRACTION_TO_PERCENT = {"burntArea", "sftlf"}
-    # cells burn up to 496% in a month, and the x1800 is not confirmed by E3SM:
-    # if the upload is the rate x the 1800 s timestep, x(days x 48) is right instead
-    PROVISIONAL_DATA = (("1pctCO2", "burntArea"), ("1pctCO2", "burntareaTotal"))
 
     wiemip_to_elm_variable_mapping = {
         "sftlf": "landfrac",
