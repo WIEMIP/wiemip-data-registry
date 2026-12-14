@@ -5,6 +5,14 @@ Newest first.
 
 ---
 
+## 2026-12-14 — BiomeE overshoot futures readable
+
+| Commit | Change | Effect |
+|---|---|---|
+| — | BiomeE overshoot l, hl, hl_ctap, m and hist_ctrl no longer provisional (supersedes `5ba83da`): BiomeE re-uploaded all five runs on 2026-12-14 | readable; hist unchanged |
+
+---
+
 ## 2026-12-14 — LPJ-GUESS noNitrogen provisional
 
 | Commit | Change | Effect |
