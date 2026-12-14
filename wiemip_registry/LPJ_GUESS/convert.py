@@ -222,6 +222,16 @@ class LPJ_GUESS(core.WIEAdapter):
     # units attr is a bare kg m-2 s-1; standard_name says expressed_as_nitrogen
     FIRE_N2O_UNITS = "kg N m-2 s-1"
 
+    def is_provisional(
+        self, experiment, variable, factorial=None, simulation=None, forcing=None
+    ) -> bool:
+        # every variable of the noNitrogen factorial runs is provisional
+        if factorial == Factorial.noNitrogen.name:
+            return True
+        return super().is_provisional(
+            experiment, variable, factorial, simulation, forcing
+        )
+
     # Only the bgc run uses the dir-style prefix, and only on these variables (the
     # last six arrived 2026-11-01, the block after them 2026-11-16); the ctrl
     # equivalents are spelled like every other file in their run.

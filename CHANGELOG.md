@@ -5,6 +5,14 @@ Newest first.
 
 ---
 
+## 2026-12-14 — LPJ-GUESS noNitrogen provisional
+
+| Commit | Change | Effect |
+|---|---|---|
+| — | Provisional: LPJ-GUESS noNitrogen factorial, every variable and run | not readable; baseline, noFire and noDynVeg unchanged |
+
+---
+
 ## 2026-12-11 — ELM burnt area confirmed
 
 | Commit | Change | Effect |
@@ -142,6 +150,7 @@ From Tom's messages in past sessions. Newest first. Superseded decisions are mar
 
 | Date | Model / topic | Decision |
 |---|---|---|
+| 12-14 | LPJ-GUESS noNitrogen | Provisional, every variable |
 | 12-10 | Factorials vs baseline | Every model's factorials accepted as uploaded, drift included: a model run without a process is hard to spin up. BEPS shows drift in some factorial piControls over 150 years (noFire +29, noFire_noPermafrost +75, noNitrogen +323, noNitrogen_noPermafrost +520 Pg C; baseline −2). Also accepted: ELM noFire starts at +66% land C (5,134 vs 3,086 Pg C) with +58 Pg C ctrl drift; LPJmL6 noNitrogen ctrl starts 29 Pg C below its bgc/cou |
 | 12-10 | JSBACH factorials | noFire/noNitrogen are fixed-veg runs against the pmf baseline: has to be this way with the new baseline (Becky handling it) |
 | 12-10 | CLM factorials | noFire/noNitrogen are `flat` runs against the `hh` baseline: fine, hh only affects wetland variables |
