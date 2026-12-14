@@ -11,7 +11,8 @@ MODEL = "LPJ-EOSIM"  # model dir on disk (hyphenated)
 _PREFIX = "LPJ_EOSIM"  # run sub-dir and file prefix (underscored)
 _OUTPUT = DATA_ROOT
 
-_CRUJRA_SIMULATIONS = ("hist", "hist_ctrl", "ctrl")
+# LPJ-EOSIM uploaded one overshoot control, as hist_ctrl; ctrl reads the same run
+_CRUJRA_RUN_TOKENS = {"hist": "hist", "hist_ctrl": "hist_ctrl", "ctrl": "hist_ctrl"}
 
 _SOIL_T_DEPTHS = (0.0, 0.1, 0.25, 0.5, 0.7, 1.0, 1.5, 2.0)
 # midpoint of each layer
@@ -63,8 +64,8 @@ class LPJ_EOSIM(core.WIEAdapter):
         return str(_OUTPUT / "1pctCO2" / "output" / MODEL / run_dir / fname)
 
     def overshoot_path(self, simulation, forcing, variable, factorial=None) -> str:
-        if simulation in _CRUJRA_SIMULATIONS:
-            run_dir = file_run = simulation
+        if simulation in _CRUJRA_RUN_TOKENS:
+            run_dir = file_run = _CRUJRA_RUN_TOKENS[simulation]
         else:
             run_dir = file_run = f"{forcing.lower()}_{simulation}"
         fname = f"{_PREFIX}_{file_run}_{variable}_{self._cadence(variable)}_05.nc"

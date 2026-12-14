@@ -13,7 +13,8 @@ _OVERSHOOT_OUTPUT = DATA_ROOT / "overshoot" / "output" / MODEL
 
 _SOIL_CONFIGURATIONS = {20: "layered", 1: "bucket"}
 
-_CRUJRA_SIMULATIONS = ("hist", "hist_ctrl")
+# BEPS uploaded one overshoot control, as hist_ctrl; ctrl reads the same run
+_CRUJRA_RUN_TOKENS = {"hist": "hist", "hist_ctrl": "hist_ctrl", "ctrl": "hist_ctrl"}
 
 # WIEMIP's fch4soil is soil uptake only, but BEPS's fch4soil is the signed upland flux
 # (mostly a source). Its positive part moves into wetCH4, as for CLM and CLM-FATES:
@@ -83,8 +84,8 @@ class BEPS(core.WIEAdapter):
         return simulation
 
     def overshoot_path(self, simulation, forcing, variable, factorial=None) -> str:
-        if simulation in _CRUJRA_SIMULATIONS and forcing == GCMPattern.ukesm.name:
-            run = f"BEPS_{simulation}"
+        if simulation in _CRUJRA_RUN_TOKENS and forcing == GCMPattern.ukesm.name:
+            run = f"BEPS_{_CRUJRA_RUN_TOKENS[simulation]}"
         else:
             run = f"BEPS_{forcing}_{simulation}"
         cadence = "fx" if variable in self.OVERSHOOT_FIXED else self._cadence(variable)
