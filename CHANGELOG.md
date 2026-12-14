@@ -9,6 +9,7 @@ Newest first.
 
 | Commit | Change | Effect |
 |---|---|---|
+| — | BiomeE overshoot hist_ctrl time axis: stamped "days since 2024-01-01" like hist, shifted back 174 years | 2024-2203 → 1850-2029 |
 | — | BiomeE overshoot l, hl, hl_ctap, m and hist_ctrl no longer provisional (supersedes `5ba83da`): BiomeE re-uploaded all five runs on 2026-12-14 | readable; hist unchanged |
 
 ---

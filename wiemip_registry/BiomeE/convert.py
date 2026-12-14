@@ -11,7 +11,9 @@ MODEL = "BiomeE"
 _OUTPUT = DATA_ROOT
 _RUN_SUFFIX = "_noCH4"
 _HIST_FILE_FORCING = "ukesm"  # hist is forced by CRUJRA but mislabeled hist
-# the 11-02 hist re-upload stamps its 1850-2023 axis "days since 2024-01-01" (10-27 said 1850-01-01)
+# the 11-02 hist re-upload stamps its 1850-2023 axis "days since 2024-01-01" (10-27 said 1850-01-01),
+# and so does the 12-14 hist_ctrl (1850-2029); the scenarios rightly carry the same units
+_MISSTAMPED_SIMULATIONS = ("hist", "hist_ctrl")
 _HIST_MISSTAMPED_UNITS = "days since 2024-01-01"
 _HIST_YEAR_SHIFT = 2024 - 1850
 # transpft is labelled W m-2 but holds a water flux in kg m-2 s-1 (values ~1e-6);
@@ -82,8 +84,8 @@ class BiomeE(core.WIEAdapter):
 
     def _time(self, ds: xr.Dataset, experiment: str, simulation: str):
         time = ds["time"].values  # decoded noleap dates (decode_times=True)
-        is_hist = (experiment, simulation) == ("overshoot", "hist")
-        if is_hist and ds["time"].encoding.get("units") == _HIST_MISSTAMPED_UNITS:
+        misstamped = experiment == "overshoot" and simulation in _MISSTAMPED_SIMULATIONS
+        if misstamped and ds["time"].encoding.get("units") == _HIST_MISSTAMPED_UNITS:
             return [step.replace(year=step.year - _HIST_YEAR_SHIFT) for step in time]
         return time
 
