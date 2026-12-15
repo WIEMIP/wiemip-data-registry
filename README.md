@@ -44,7 +44,7 @@ keys. Two sources of names:
 - `const.Factorial` — the common enum shared across models (`baseline`, `noFire`,
   `noNitrogen`, `noPermafrost`, `noFire_noNitrogen`, `noFire_noPermafrost`, `noBVOC`).
 - `const.extra_factorials` — model-unique names that don't fit the common enum (e.g.
-  JULES's permafrost/fire factorials: `noPermafrostCNNinorg`, `addPermafrostC`, `Fire0249`, ...).
+  JULES's `addPermafrostC`).
   Pass these as a plain string.
 
 ```python
@@ -59,17 +59,17 @@ classic_nofire = wr.retrieve_one_pct_variable(
 )
 classic_nofire_cveg = classic_nofire.latitudinal_sum()  # global Pg C series
 
-# JULES, using its custom noPermafrostCNNinorg factorial (a const.extra_factorials name).
+# JULES, using its custom addPermafrostC factorial (a const.extra_factorials name).
 # the factorial string is passed directly to JULES' adapter class and used to construct
 # the naming convention.
-jules_nopf = wr.retrieve_one_pct_variable(
-    model="JULES", forcing="ukesm", simulation="bgc",
-    factorial="noPermafrostCNNinorg", variable="cSoil",
+jules_addpf = wr.retrieve_one_pct_variable(
+    model="JULES", forcing="stable", simulation="bgc",
+    factorial="addPermafrostC", variable="cSoil",
 )
-jules_nopf_csoil = jules_nopf.read()  # xarray.DataArray in native units
+jules_addpf_csoil = jules_addpf.read()  # xarray.DataArray in native units
 ```
 
-A name outside `const.Factorial` (like `noPermafrostCNNinorg`) emits a warning but still
+A name outside `const.Factorial` (like `addPermafrostC`) emits a warning but still
 resolves as long as the chosen model declares it. For overshoot, omit the factorial or pass `baseline` for the default run.
 A sensitivity run must appear in the model's `OVERSHOOT_FACTORIALS`.
 Selection raises `MissingFactorialError` for unsupported names. Use `.exists()` to check
