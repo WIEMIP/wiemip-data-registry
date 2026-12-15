@@ -31,6 +31,7 @@ _HIST_TWELVE_TIMES_TOO_LOW = {"cVegpft"}
 class BiomeE(core.WIEAdapter):
     model = MODEL
     LAT, LON = "lat", "lon"
+    UNITS = {"lai": "1", "laipft": "1"}
     DECODE = True  # datetime time axis
     FACTORIALS = {
         Factorial.baseline.name: "",

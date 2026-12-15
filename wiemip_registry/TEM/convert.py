@@ -20,6 +20,7 @@ _CRUJRA_TOKEN = "crujra3"
 class TEM(core.WIEAdapter):
     model = MODEL
     LAT, LON = "latitude", "longitude"
+    UNITS = {"lai": "1"}
     DECODE = False  # noleap "days since 1850-01-01" -> decode by hand
     # Only the bare baseline runs were uploaded — no sensitivity factorials.
     FACTORIALS = {Factorial.baseline.name: ""}

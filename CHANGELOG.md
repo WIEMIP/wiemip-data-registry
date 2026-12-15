@@ -5,6 +5,20 @@ Newest first.
 
 ---
 
+## 2026-12-15 — units attribute matches the returned values
+
+No value changes. The finalized-file bake will refuse a variable whose label is not the request's.
+
+| Commit | Change | Effect |
+|---|---|---|
+| — | BVOC of BEPS, LPJ-EOSIM, CLM, CLM-FATES labelled `kg C m-2 s-1`, the basis `read()` already converts to | label only |
+| — | LPJ-GUESS ch4, wetCH4 labelled `kg CH4 m-2 s-1` | label only |
+| — | New adapter table `UNITS`, for uploads that declare no units or the wrong ones: lai (BiomeE, CARDAMOM-JPL, CLM, DVM-DOS-TEM, EDv3, TEM) and laipft (BiomeE, DVM-DOS-TEM, EDv3, LPJmL6) `1`; VISIT-UT cLeaf, cRoot, cWood `kg C m-2`, uploaded as a flux; CLM-FATES albedo `1`, uploaded as % over values of 0.26 | label only |
+| — | JULES wetCH4 labelled `kg CH4 m-2 s-1`: 32 of the 48 1pctCO2 files declare no units, every other run's file declares these | label only |
+| — | LPJ-GUESS evapo, evapotranspft flagged `WRONG_UNITS`: kg m-2 s-1 where the request asks for W m-2 | not readable |
+
+---
+
 ## 2026-12-14 — BiomeE overshoot futures readable
 
 | Commit | Change | Effect |

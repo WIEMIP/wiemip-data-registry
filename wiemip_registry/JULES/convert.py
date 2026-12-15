@@ -96,6 +96,8 @@ class JULES(core.WIEAdapter):
         "nInorgSoilLayer",
     }
     FRACTION_TO_PERCENT = {"burntArea", "burntareaPft", "sftlf"}
+    # 32 of the 48 1pctCO2 files declare none; every other run's file declares these
+    UNITS = {"wetCH4": "kg CH4 m-2 s-1"}
     # per m2 of PFT: the PFT sum matches the gridcell total only after x pftfrac
     # (Thomas Gasser, 2026-11-13)
     PER_PFT_AREA = {

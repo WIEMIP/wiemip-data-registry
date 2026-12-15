@@ -76,6 +76,7 @@ _NOLEAP_DAYS_IN_MONTH = np.array([31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
 class CLM(core.WIEAdapter):
     model = MODEL
     LAT, LON = "lat", "lon"
+    UNITS = {"lai": "1"}
     DECODE = False  # mixed "yr" / noleap "hours since 1850" axis, decoded by hand
     FACTORIALS = {
         Factorial.baseline.name: "hh",

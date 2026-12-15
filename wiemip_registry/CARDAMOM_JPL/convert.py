@@ -37,6 +37,7 @@ _SPLITS = {
 class CARDAMOM_JPL(core.WIEAdapter):
     model = MODEL
     LAT, LON = "latitude", "longitude"
+    UNITS = {"lai": "1"}
     DECODE = True
     FACTORIALS = {Factorial.baseline.name: ""}
     ANNUAL = {"cOther"}

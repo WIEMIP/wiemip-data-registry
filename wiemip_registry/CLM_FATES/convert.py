@@ -37,6 +37,8 @@ class CLM_FATES(core.WIEAdapter):
 
     model = MODEL
     LAT, LON = "lat", "lon"
+    # uploaded as %, but the values are a fraction (global mean 0.26)
+    UNITS = {"albedo": "1"}
     DECODE = True
     FACTORIALS = _FACTORIALS
     LAYERED_VARIABLES = {"soilT", "soilIce", "soilRh", "cSoilLayers", "mrsoLayer"}
@@ -174,7 +176,8 @@ class CLM_FATES(core.WIEAdapter):
         )
         if variable == "wetfrac":
             name = self._get_variable(variable)
-            ds[name] = ds[name] * 100
+            # labelled % but holds a 0-1 fraction; arithmetic drops attrs on older xarray
+            ds[name] = (ds[name] * 100).assign_attrs({**ds[name].attrs, "units": "%"})
         da = core.mask_fill(ds[self._get_variable(variable)])
         da = core.standardize(da, self.LAT, self.LON, self._time(ds))
         if variable in self.MONTHLY_TO_ANNUAL:

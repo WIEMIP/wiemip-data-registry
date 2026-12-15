@@ -218,10 +218,14 @@ class CLASSIC(core.WIEAdapter):
             self.path(experiment, simulation, forcing, factorial, variable),
             decode_times=self.DECODE,
         )
+        name = self._FIELD_NAMES.get(variable, self._get_variable(variable))
+        source_units = ds[name].attrs.get("units", "")
         if variable == "fch4soil":
             ds = ds * -1
-        name = self._FIELD_NAMES.get(variable, self._get_variable(variable))
         da = core.mask_fill(ds[name])
+        if variable == "fch4soil":
+            # the sign flip above drops attrs on older xarray
+            da = da.assign_attrs(units=source_units)
         if variable == "fN2OFire":
             units = "".join(da.attrs.get("units", "").split())
             attrs = {**da.attrs, "units": "kg N m-2 s-1"}

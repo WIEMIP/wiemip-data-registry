@@ -44,6 +44,8 @@ def _bare_run(simulation, forcing) -> str:
 class VISIT_UT(core.WIEAdapter):
     model = MODEL
     LAT, LON = "lat", "lon"
+    # uploaded as kg C m-2 s-1; their global sums (~22, 75, 460 Pg C) are stocks
+    UNITS = {"cLeaf": "kg C m-2", "cRoot": "kg C m-2", "cWood": "kg C m-2"}
     DECODE = False  # "years since AD 0" fractional -> floor
     FACTORIALS = _FACTORIALS
     FRACTION_TO_PERCENT = {"burntArea"}

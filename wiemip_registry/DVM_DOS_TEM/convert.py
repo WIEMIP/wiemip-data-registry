@@ -38,6 +38,7 @@ class DVM_DOS_TEM(core.WIEAdapter):
 
     model = MODEL
     LAT, LON = "lat", "lon"
+    UNITS = {"lai": "1", "laipft": "1"}
     DECODE = False  # the 1pctCO2 time axis is unusable; `_time` synthesizes one
     FACTORIALS = {
         Factorial.baseline.name: "",

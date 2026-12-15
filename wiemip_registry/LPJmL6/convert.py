@@ -27,6 +27,7 @@ _FACTORIALS = {
 class LPJmL6(core.WIEAdapter):
     model = MODEL
     LAT, LON = "lat", "lon"
+    UNITS = {"laipft": "1"}
     DECODE = True
     FACTORIALS = _FACTORIALS
     LAYERED_VARIABLES = {

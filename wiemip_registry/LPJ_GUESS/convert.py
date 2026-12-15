@@ -212,6 +212,12 @@ class LPJ_GUESS(core.WIEAdapter):
     LAT, LON = "lat", "lon"
     DECODE = False
     FRACTION_TO_PERCENT = {"burntArea"}
+    # a water flux in kg m-2 s-1 where the request asks for W m-2
+    WRONG_UNITS = tuple(
+        (experiment, variable)
+        for experiment in ("1pctCO2", "overshoot")
+        for variable in ("evapo", "evapotranspft")
+    )
     # fNloss is the NEE column of nflux.out (negative in every run), fNup is 4-6x the
     # other models'.
     PROVISIONAL_DATA = (("overshoot", "nbp"),) + tuple(
@@ -471,6 +477,9 @@ class LPJ_GUESS(core.WIEAdapter):
             da = da * _SCALE[variable]
         if variable in ("ch4", "wetCH4"):
             da = da * _CH4_SCALE * CH4_PER_CARBON
+            # the files say a bare kg m-2 s-1; the returned values are kg of CH4
+            if file_units == "kg m-2 s-1":
+                file_units = "kg CH4 m-2 s-1"
         if variable == "nbp":
             da = da * _NBP_SCALE
         lai_divided_by_seconds = experiment == "1pctCO2" or (

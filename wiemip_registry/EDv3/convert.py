@@ -18,6 +18,7 @@ _OVERSHOOT_YEARS = slice("1850", None)  # hist and ctrl are uploaded from 1830
 class EDv3(core.WIEAdapter):
     model = MODEL
     LAT, LON = "latitude", "longitude"
+    UNITS = {"lai": "1", "laipft": "1"}
     DECODE = True
     FACTORIALS = {Factorial.baseline.name: "", Factorial.noFire.name: "_nofire"}
 

@@ -177,8 +177,9 @@ class WIEAdapter(ABC):
     # (experiment, variable, factorial, simulation, forcing) to flag one run only
     PROVISIONAL_DATA: tuple[tuple[str, ...], ...] = ()
 
-    # data whose values are not in the units the upload declares, flagged the same
-    # three ways as PROVISIONAL_DATA and refused by read() the same way
+    # data whose values are not in the units the upload declares or the request asks
+    # for, flagged the same three ways as PROVISIONAL_DATA and refused by read() the
+    # same way
     WRONG_UNITS: tuple[tuple[str, ...], ...] = ()
 
     # the upload holds 0, not a fill, in the cells its weights exclude (ocean):
@@ -186,6 +187,9 @@ class WIEAdapter(ABC):
     MASK_ZERO_WEIGHT_CELLS: bool = False
 
     LAYERED_VARIABLES: set[str] = set()
+
+    # units of the uploaded values, where the upload declares none or the wrong ones
+    UNITS: dict[str, str] = {}
 
     # uploaded as a 0-1 fraction where the request asks for %
     FRACTION_TO_PERCENT: set[str] = set()
@@ -751,7 +755,7 @@ class WIEFile:
         comes back with its level dim renamed to `soil` (layer-middle depths in m).
         Land cover and variables in `FRACTION_TO_PERCENT` come back in percent,
         variables in `PERCENT_TO_FRACTION` as a 0-1 fraction.
-        A variable in its `SPECIES_TO_CARBON` comes back in kg C.
+        A variable in its `SPECIES_TO_CARBON` comes back in kg C, labelled kg C m-2 s-1.
         """
 
         self._check_provisional()
@@ -784,6 +788,8 @@ class WIEFile:
             self.factorial,
             self.variable,
         )
+        if self.variable in self._adapter.UNITS:
+            da = da.assign_attrs(units=self._adapter.UNITS[self.variable])
         if self._adapter.MASK_ZERO_WEIGHT_CELLS and self.variable not in getattr(
             self._adapter, "FIXED", ()
         ):
@@ -824,7 +830,11 @@ class WIEFile:
             da = (da / 100).assign_attrs({**da.attrs, "units": "1"})
         if self.variable in self._adapter.SPECIES_TO_CARBON:
             species = self.variable.removesuffix("pft")
-            da = (da * const.CARBON_FRACTION_OF_SPECIES[species]).assign_attrs(da.attrs)
+            attrs = dict(da.attrs)
+            # the uploads say a bare kg m-2 s-1 (kg of species); the returned values are kg C
+            if " ".join(str(attrs.get("units", "")).split()) == "kg m-2 s-1":
+                attrs["units"] = "kg C m-2 s-1"
+            da = (da * const.CARBON_FRACTION_OF_SPECIES[species]).assign_attrs(attrs)
         return da
 
     def _standardize_layers(self, da: xr.DataArray) -> xr.DataArray:
@@ -935,8 +945,8 @@ class WIEFile:
             raise ProvisionalDataError(
                 f"{self.model} {self.variable} ({self.experiment}, "
                 f"{self.factorial or 'baseline'}) has WRONG UNITS: its values are not "
-                f"in the units the upload declares, so the registry treats it as "
-                f"missing."
+                f"in the units the upload declares or the request asks for, so the "
+                f"registry treats it as missing."
             )
         raise ProvisionalDataError(
             f"{self.model} {self.variable} ({self.experiment}, "
