@@ -320,6 +320,10 @@ class CLM(core.WIEAdapter):
             # the files say kg C m-2, but the layers times their thickness sum to cSoil
             # (global mean 26.77 vs 26.70 kg C m-2, stable bgc 1850): it is per m3
             da = da.assign_attrs(units="kg C m-3")
+        if variable == "soilRh":
+            # the files say kg C m-2 s-1, but the layers sum to 22x rh and the layers
+            # times their thickness to 1.000x rh (ukesm cou 1850): it is per m3
+            da = da.assign_attrs(units="kg C m-3 s-1")
         return da
 
     @property
