@@ -21,6 +21,9 @@ _CRUJRA_RUN_TOKENS = {"hist": "hist", "hist_ctrl": "hist_ctrl", "ctrl": "hist_ct
 # wetCH4 = wetCH4 + pos(fch4soil), fch4soil = neg(fch4soil).
 _CH4_SPLIT = ("wetCH4", "fch4soil")
 
+# uploaded positive downward, every run; lwnet is positive upward in every model
+_NEGATED = {"lwnet"}
+
 
 class BEPS(core.WIEAdapter):
     model = MODEL
@@ -133,6 +136,8 @@ class BEPS(core.WIEAdapter):
             decode_times=self.DECODE,
         )
         da = core.mask_fill(ds[variable])
+        if variable in _NEGATED:
+            da = (-da).assign_attrs(da.attrs)
         if experiment == "overshoot" and variable in self.OVERSHOOT_FIXED:
             da = core.rename_latlon(da.squeeze("time", drop=True), self.LAT, self.LON)
             return da.transpose("lat", "lon", ...)

@@ -5,6 +5,14 @@ Newest first.
 
 ---
 
+## 2026-12-16 — BEPS lwnet positive upward
+
+| Commit | Change | Effect |
+|---|---|---|
+| — | BEPS lwnet negated: positive upward, as every other model since 12-10 | stable bgc global mean −61 → +61 W m-2; bands not yet recomputed |
+
+---
+
 ## 2026-12-15 — units attribute matches the returned values
 
 No value changes. The finalized-file bake will refuse a variable whose label is not the request's.
