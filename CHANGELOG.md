@@ -5,11 +5,12 @@ Newest first.
 
 ---
 
-## 2026-12-16 — BEPS lwnet positive upward
+## 2026-12-16 — BEPS lwnet positive upward, burnt area flagged
 
 | Commit | Change | Effect |
 |---|---|---|
 | — | BEPS lwnet negated: positive upward, as every other model since 12-10 | stable bgc global mean −61 → +61 W m-2; bands not yet recomputed |
+| — | BEPS burntArea, burntareaTotal flagged `WRONG_UNITS`, both experiments: probably the mean daily burnt %, not the monthly total (× days in month gives 2.42 Mkm2/yr in 1pctCO2 bgc, 0.08 as uploaded). Asked the group 2026-12-16 | not readable |
 
 ---
 

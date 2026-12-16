@@ -55,6 +55,13 @@ class BEPS(core.WIEAdapter):
     }
 
     SPECIES_TO_CARBON = {"isopr", "isoprpft", "terp", "terppft"}
+    # probably the monthly mean of the daily burnt %, not the month's total: 0.08 Mkm2
+    # burnt a year, 2.4 if multiplied by the days in each month. Asked the group 2026-12-16
+    WRONG_UNITS = tuple(
+        (experiment, variable)
+        for experiment in ("1pctCO2", "overshoot")
+        for variable in ("burntArea", "burntareaTotal")
+    )
     # units attr is a bare kg m-2 s-1; mass_basis attr says N2O-N
     FIRE_N2O_UNITS = "kg N m-2 s-1"
 
