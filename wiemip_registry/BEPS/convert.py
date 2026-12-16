@@ -24,6 +24,10 @@ _CH4_SPLIT = ("wetCH4", "fch4soil")
 # uploaded positive downward, every run; lwnet is positive upward in every model
 _NEGATED = {"lwnet"}
 
+# uploaded as the monthly mean of the daily burnt %, confirmed from the BEPS model code;
+# the request asks for the % burnt in the month
+_DAILY_MEAN_TO_MONTHLY_TOTAL = {"burntArea", "burntareaTotal"}
+
 
 class BEPS(core.WIEAdapter):
     model = MODEL
@@ -55,13 +59,6 @@ class BEPS(core.WIEAdapter):
     }
 
     SPECIES_TO_CARBON = {"isopr", "isoprpft", "terp", "terppft"}
-    # probably the monthly mean of the daily burnt %, not the month's total: 0.08 Mkm2
-    # burnt a year, 2.4 if multiplied by the days in each month. Asked the group 2026-12-16
-    WRONG_UNITS = tuple(
-        (experiment, variable)
-        for experiment in ("1pctCO2", "overshoot")
-        for variable in ("burntArea", "burntareaTotal")
-    )
     # units attr is a bare kg m-2 s-1; mass_basis attr says N2O-N
     FIRE_N2O_UNITS = "kg N m-2 s-1"
 
@@ -145,6 +142,12 @@ class BEPS(core.WIEAdapter):
         da = core.mask_fill(ds[variable])
         if variable in _NEGATED:
             da = (-da).assign_attrs(da.attrs)
+        if variable in _DAILY_MEAN_TO_MONTHLY_TOTAL:
+            # the file's own noleap calendar: February is always 28 days
+            days_in_month = ds["time"].dt.days_in_month.astype("float32")
+            da = (da * days_in_month).assign_attrs(
+                {**da.attrs, "cell_methods": "time: sum"}
+            )
         if experiment == "overshoot" and variable in self.OVERSHOOT_FIXED:
             da = core.rename_latlon(da.squeeze("time", drop=True), self.LAT, self.LON)
             return da.transpose("lat", "lon", ...)
