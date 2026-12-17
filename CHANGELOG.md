@@ -5,6 +5,16 @@ Newest first.
 
 ---
 
+## 2026-12-17 — overshoot fire and wetland runs flagged provisional
+
+| Commit | Change | Effect |
+|---|---|---|
+| — | VISIT-UT `ch4`, `wetCH4`, `wetfrac` also flagged for ml_ctap and ctrl, all three GCMs. Only ml was re-uploaded (11-30); these two are still the July files on the larger wetland extent (1.86% against 1.33% in hist). The flags on every scenario now also hold under `factorial="baseline"`, which used to read the data (closes A7) | 2004–2023 wetCH4: ml_ctap 210, hist 155, ml 156 Tg/yr. `read()` raises `ProvisionalDataError` |
+| — | CLM-FATES fire variables flagged for overshoot ctrl: it burns ~2x hist from 1850. Open with the group | 1850–1869 fFire: ctrl 2.43, hist 1.67 Pg C/yr. `read()` raises `ProvisionalDataError` |
+| — | BEPS fire variables, `nbp` and `nbppft` flagged for every overshoot run: hist burns ~2x hist_ctrl and the futures, and nbp carries the difference. Open with the group | 2004–2023 fFire: hist 1.11, hist_ctrl 0.54 Pg C/yr. `read()` raises `ProvisionalDataError` |
+
+---
+
 ## 2026-12-17 — LPX-Bern land fraction on its per-land variables
 
 | Commit | Change | Effect |
@@ -18,15 +28,18 @@ Newest first.
 | Commit | Change | Effect |
 |---|---|---|
 | — | CLM-FATES weights: full spherical cell area → `FATES_area.nc` × `FATES_landfrac.nc` (uploaded 12-17 to `1pctCO2/output/CLM-FATES/`), both experiments. The uploads are means over the land in the cell | area under data 152.0 → 135.0 Mkm2; stable ctrl land carbon 2,863 → 2,559 Pg C, bgc change to year 140 +1,388 → +1,219; bands not yet recomputed |
+| — | CLM-FATES `fFireCveg` flagged provisional, both experiments: uploaded values are ~1e5 smaller than fFire, and × 86,400 they exceed it in 1pctCO2 (stable bgc 4.5 against 3.5 Pg C/yr). Open with the group | `read()` raises `ProvisionalDataError` |
 
 ---
 
-## 2026-12-16 — BEPS lwnet positive upward, burnt area monthly total
+## 2026-12-16 — BEPS lwnet positive upward, burnt area monthly total, CLM soilRh per m3
 
 | Commit | Change | Effect |
 |---|---|---|
 | — | BEPS lwnet negated: positive upward, as every other model since 12-10 | stable bgc global mean −61 → +61 W m-2; bands not yet recomputed |
 | — | BEPS burntArea, burntareaTotal × days in month (noleap), both experiments; the `WRONG_UNITS` flag of `80f59f7` is dropped: the BEPS model code confirms the upload is the monthly mean of the daily burnt %. Drop the scaling if BEPS re-uploads monthly totals | 1pctCO2 bgc baseline 0.08 → 2.53 Mkm2/yr, overshoot hist 0.16 → 4.75; bands not yet recomputed |
+| — | CLM noNitrogen `cVeg`, `cSoil`, `cCwd` flagged provisional: the configuration is untuned (stable bgc cSoil 21,202 Pg C in 1850, `flat` 2,980) | `land_carbon_stock()` raises `ProvisionalDataError` for CLM noNitrogen |
+| — | CLM `soilRh` units label → kg C m-3 s-1, as `cPoolVr`: layers × thickness sum to 1.000× rh, the bare layer sum to 22× | label only |
 
 ---
 
@@ -286,7 +299,7 @@ Land carbon = the adapter's `land_carbon_variables()`. Closure = (Δstock − cu
 | LPX-Bern | cLitter + cVeg + cSoil | 0.0% | Own fCH4Fire = 1.14e-3 × fFire everywhere (7.5× below NEIVA), ignored. Runs NEIVA via cVegpft (30 PFTs too large for pft_flux) |
 | ORCHIDEE | cVeg + cSoil + cLitter | −3.0% | Baseline = deepsoc runs (soil C from vertically resolved deepC, per group). Fluxes in g C and per day, converted in `read()`. Overshoot covers lat −59.5..89.5; its 2024 GPP differs from 1pctCO2 1850 (different spinup, fine) |
 | TEM | cVeg + cSoil | −0.3% | Hist GPP has no interannual correlation with the ensemble at any lag. Group will not run new simulations |
-| VISIT-UT | cLitter + cVeg + cSoil | +0.7% | Hist year labels look one year late (GPP matches CLM-FATES at lag +1); axis starts 1851.04 "years since AD 0". Group will not run new simulations. ch4, wetCH4, wetfrac provisional for every scenario except ml, ml-ctap, ctrl (≈40% step vs hist). Overshoot fFire ÷1000. 1pctCO2 clipped to 1850–2000 |
+| VISIT-UT | cLitter + cVeg + cSoil | +0.7% | Hist year labels look one year late (GPP matches CLM-FATES at lag +1); axis starts 1851.04 "years since AD 0". Group will not run new simulations. ch4, wetCH4, wetfrac provisional for every scenario except ml, ctrl included (≈40% step vs hist). Overshoot fFire ÷1000. 1pctCO2 clipped to 1850–2000 |
 
 ---
 

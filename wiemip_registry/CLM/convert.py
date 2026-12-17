@@ -136,6 +136,11 @@ class CLM(core.WIEAdapter):
             "fNnetmin",
             "nOrgSoil",
             "nVeg",
+            # the noNitrogen configuration is untuned: cSoil starts at 21,202 Pg C
+            # where the flat run it pairs with holds 2,980
+            "cVeg",
+            "cSoil",
+            "cCwd",
         )
     )
 

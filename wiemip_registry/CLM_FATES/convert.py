@@ -53,6 +53,26 @@ class CLM_FATES(core.WIEAdapter):
         ("1pctCO2", "fWoodLitter"),
         ("overshoot", "fRootLitter"),
         ("overshoot", "fWoodLitter"),
+        # ~1e5 too small beside fFire; x 86400 it is still 1.3x fFire in the 1pctCO2
+        # runs, so the factor alone does not explain it. Open with the group
+        ("1pctCO2", "fFireCveg"),
+        ("overshoot", "fFireCveg"),
+    ) + tuple(
+        # ctrl burns ~2x the hist run from 1850 (fFire 2.43 against 1.67 Pg C/yr).
+        # Open with the group
+        ("overshoot", variable, factorial, "ctrl", "ukesm")
+        for variable in (
+            "burntArea",
+            "fFire",
+            "fCH4Fire_neiva",
+            "fCO2Fire_neiva",
+            "fN2OFire_neiva",
+            "fireintsTotal",
+            "firemortalityTotal",
+            "firenrTotal",
+            "firerosTotal",
+        )
+        for factorial in (None, Factorial.baseline.name)
     )
 
     # CLM-FATES uploads wetland fraction monthly even though const.ANNUAL lists

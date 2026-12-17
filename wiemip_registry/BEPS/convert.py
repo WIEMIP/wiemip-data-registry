@@ -67,6 +67,27 @@ class BEPS(core.WIEAdapter):
 
     OVERSHOOT_FIXED = {"landCoverFrac"}
 
+    # hist burns ~2x hist_ctrl and every future (fFire 1.1 against 0.5-0.6 Pg C/yr), so
+    # every overshoot run is flagged until the group says which side is right. nbp
+    # carries the fire difference
+    PROVISIONAL_DATA = tuple(
+        ("overshoot", variable)
+        for variable in (
+            "burntArea",
+            "burntareaTotal",
+            "fFire",
+            "fFirepft",
+            "fFireCH4pft",
+            "fFireCOpft",
+            "fCH4Fire",
+            "fCH4Fire_neiva",
+            "fCO2Fire_neiva",
+            "fN2OFire_neiva",
+            "nbp",
+            "nbppft",
+        )
+    )
+
     def land_carbon_variables(self) -> list[str]:
         return ["cVeg", "cSoil"]
 

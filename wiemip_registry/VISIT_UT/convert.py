@@ -51,12 +51,23 @@ class VISIT_UT(core.WIEAdapter):
     FRACTION_TO_PERCENT = {"burntArea"}
     LAYERED_VARIABLES = {"soilT"}
     # these runs' own 1850-2023 wetland extent and methane sit ~40% above the hist run
-    # and the ml runs; ml, ml_ctap and ctrl stay published
+    # and the ml runs, the only scenario re-uploaded (2026-11-30). ml_ctap and ctrl are
+    # still the July files with the larger extent
     PROVISIONAL_DATA = tuple(
-        ("overshoot", variable, None, simulation, forcing)
+        ("overshoot", variable, factorial, simulation, forcing)
         for variable in ("ch4", "wetCH4", "wetfrac")
-        for simulation in ("vl", "vl_ctap", "l", "m", "hl", "hl_ctap")
+        for simulation in (
+            "vl",
+            "vl_ctap",
+            "l",
+            "m",
+            "hl",
+            "hl_ctap",
+            "ml_ctap",
+            "ctrl",
+        )
         for forcing in ("gfdl", "ipsl", "ukesm")
+        for factorial in (None, Factorial.baseline.name)
     )
 
     def land_carbon_variables(self) -> list[str]:
