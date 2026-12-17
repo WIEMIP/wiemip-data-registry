@@ -357,9 +357,12 @@ class WIEAdapter(ABC):
             self._weights_cache = self._compute_weights().fillna(0.0)
         return self._weights_cache
 
-    def weight_dataarray(self, da: xr.DataArray) -> xr.core.weighted.DataArrayWeighted:
+    def weight_dataarray(
+        self, da: xr.DataArray, variable: str
+    ) -> xr.core.weighted.DataArrayWeighted:
         """Wrap `da` in this model's documented weights via xarray `.weighted()`,
-        so `.sum()`/`.mean()` over (lat, lon) are one call."""
+        so `.sum()`/`.mean()` over (lat, lon) are one call. Override when a model's
+        variables do not all share one area basis."""
         return da.weighted(self.weights())
 
     def pft_area(self, fraction: xr.DataArray) -> xr.DataArray:
@@ -877,7 +880,7 @@ class WIEFile:
             da = self.read()
         if self.variable in self._adapter.PER_PFT_AREA:
             return da.weighted(self._pft_area_weights(da))
-        return self._adapter.weight_dataarray(da)
+        return self._adapter.weight_dataarray(da, self.variable)
 
     def _pft_area_weights(self, da: xr.DataArray) -> xr.DataArray:
         """Area [m2] of each PFT of `da` at each of its timesteps, from the same run's landCoverFrac."""

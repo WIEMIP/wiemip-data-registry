@@ -5,6 +5,14 @@ Newest first.
 
 ---
 
+## 2026-12-17 — LPX-Bern land fraction on its per-land variables
+
+| Commit | Change | Effect |
+|---|---|---|
+| — | LPX-Bern `pr`, `mrsoLayer`, `tas`, `soilT`, `wtd`, `snowDepth` weighted by `gridcell_area.nc` × `gridcell_land_fraction.nc`, both experiments: the group's README (3.3) stores these per m2 of land. Every other variable is per m2 of grid cell and keeps the full cell area | 1pct bgc, first year: global sum pr −6.8%, mrsoLayer −6.4%; global mean tas 286.05 → 286.44 K, snowDepth 0.092 → 0.030 m; bands not yet recomputed |
+
+---
+
 ## 2026-12-17 — CLM-FATES weighted by land fraction
 
 | Commit | Change | Effect |

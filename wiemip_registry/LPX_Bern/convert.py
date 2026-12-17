@@ -44,6 +44,8 @@ class LPX_Bern(core.WIEAdapter):
     LAND_COVER_FRACTION_UNITS = ("-",)
     FRACTION_TO_PERCENT = {"burntArea"}
     FIRE_N2O_UNITS = "kg N m-2 s-1"
+    # stored per m2 of land; every other variable is per m2 of grid cell (README 3.3)
+    PER_LAND_AREA = {"pr", "mrsoLayer", "tas", "soilT", "wtd", "snowDepth"}
 
     def land_carbon_variables(self) -> list[str]:
         """
@@ -112,6 +114,18 @@ class LPX_Bern(core.WIEAdapter):
         return _OUTPUT / "1pctCO2" / "output" / "LPX-Bern" / "gridcell_area.nc"
 
     def _compute_weights(self) -> xr.DataArray:
-        """Provided land-only grid-cell area raster [m²] (LPX-Bern README)."""
+        """Provided full area [m²] of each grid cell that contains land (LPX-Bern README)."""
         a = xr.open_dataset(self.area_weight_path)["area"]
         return core.rename_latlon(a.astype("float32"), self.LAT, self.LON)
+
+    def weight_dataarray(
+        self, da: xr.DataArray, variable: str
+    ) -> xr.core.weighted.DataArrayWeighted:
+        """Grid-cell area, times the land fraction for the `PER_LAND_AREA` variables."""
+        if variable not in self.PER_LAND_AREA:
+            return super().weight_dataarray(da, variable)
+        land_percent = xr.open_dataset(
+            self.area_weight_path.with_name("gridcell_land_fraction.nc")
+        )["sftlf"]
+        land_percent = core.rename_latlon(land_percent, self.LAT, self.LON)
+        return da.weighted(self.weights() * land_percent / 100.0)
