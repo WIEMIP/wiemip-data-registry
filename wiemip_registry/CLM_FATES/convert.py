@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import xarray as xr
 
@@ -192,15 +194,28 @@ class CLM_FATES(core.WIEAdapter):
             da = da.transpose("time", "lat", "lon", ...)
         return da
 
+    @property
+    def area_weight_path(self):
+        return str(_OUTPUT / "1pctCO2" / "output" / MODEL / "FATES_landfrac.nc")
+
     def _compute_weights(self) -> xr.DataArray:
-        """Computed spherical cell area [m²] (ocean cells masked via fills on the data)."""
+        """Land area per cell [m²] from the shipped `area` (km²) and `landfrac`: the
+        uploads are means over the land in the cell (`area: mean where land`)."""
+        landfrac = xr.open_dataset(self.area_weight_path)["landfrac"]
+        area = xr.open_dataset(Path(self.area_weight_path).with_name("FATES_area.nc"))[
+            "area"
+        ]
         ref = xr.open_dataset(
             self.path("1pctCO2", "bgc", "ukesm", "baseline", "cVeg"),
             decode_times=self.DECODE,
         )
-        a = core.spherical_area(ref, self.LAT, self.LON)
+        # both files round lat/lon to float32, which would not align with the float64
+        # coordinates of the uploads
+        weights = (area * 1e6 * landfrac).assign_coords(
+            {self.LAT: ref[self.LAT], self.LON: ref[self.LON]}
+        )
         ref.close()
-        return core.rename_latlon(a, self.LAT, self.LON)
+        return core.rename_latlon(weights, self.LAT, self.LON).load()
 
 
 if __name__ == "__main__":

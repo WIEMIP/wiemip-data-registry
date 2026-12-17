@@ -5,6 +5,14 @@ Newest first.
 
 ---
 
+## 2026-12-17 — CLM-FATES weighted by land fraction
+
+| Commit | Change | Effect |
+|---|---|---|
+| — | CLM-FATES weights: full spherical cell area → `FATES_area.nc` × `FATES_landfrac.nc` (uploaded 12-17 to `1pctCO2/output/CLM-FATES/`), both experiments. The uploads are means over the land in the cell | area under data 152.0 → 135.0 Mkm2; stable ctrl land carbon 2,863 → 2,559 Pg C, bgc change to year 140 +1,388 → +1,219; bands not yet recomputed |
+
+---
+
 ## 2026-12-16 — BEPS lwnet positive upward, burnt area monthly total
 
 | Commit | Change | Effect |
