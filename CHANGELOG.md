@@ -9,7 +9,7 @@ Newest first.
 
 | Commit | Change | Effect |
 |---|---|---|
-| — | ORCHIDEE weights: `Areas` × `CONTFRAC` north of 30.5°N and full cell area elsewhere → spherical cell area × `contfrac.nc` everywhere (from the group, uploaded 12-17 to `overshoot/output/ORCHIDEE-MICT-CALIPSO/`), both experiments. `sftlf` reads the same file. It comes from the overshoot forcing and excludes lakes; its cells are exactly the overshoot ones, while 1pctCO2 has 2,786 fewer, mostly coastal, and its old `CONTFRAC` counted lakes as land | land carbon, first year: 1pct 2,696 → 2,544 Pg C, overshoot hist 2,967 → 2,619; 1pct bgc change +1,429 → +1,355; bands not yet recomputed |
+| — | ORCHIDEE weights: `Areas` × `CONTFRAC` north of 30.5°N and full cell area elsewhere → spherical cell area × `contfrac.nc` everywhere (from the group, uploaded 12-17 to `overshoot/output/ORCHIDEE-MICT-CALIPSO/`), both experiments. `sftlf` reads the same file. It comes from the overshoot forcing and excludes lakes; its cells are exactly the overshoot ones, while 1pctCO2 has 2,786 fewer, mostly coastal, and its old `CONTFRAC` counted lakes as land | land carbon, first year: 1pct 2,696 → 2,544 Pg C, overshoot hist 2,967 → 2,619; 1pct bgc change +1,429 → +1,355; bands recomputed 12-17 (validation pin `3ef9d9c`) |
 
 ---
 
@@ -27,7 +27,7 @@ Newest first.
 
 | Commit | Change | Effect |
 |---|---|---|
-| — | LPX-Bern `pr`, `mrsoLayer`, `tas`, `soilT`, `wtd`, `snowDepth` weighted by `gridcell_area.nc` × `gridcell_land_fraction.nc`, both experiments: the group's README (3.3) stores these per m2 of land. Every other variable is per m2 of grid cell and keeps the full cell area | 1pct bgc, first year: global sum pr −6.8%, mrsoLayer −6.4%; global mean tas 286.05 → 286.44 K, snowDepth 0.092 → 0.030 m; bands not yet recomputed |
+| — | LPX-Bern `pr`, `mrsoLayer`, `tas`, `soilT`, `wtd`, `snowDepth` weighted by `gridcell_area.nc` × `gridcell_land_fraction.nc`, both experiments: the group's README (3.3) stores these per m2 of land. Every other variable is per m2 of grid cell and keeps the full cell area | 1pct bgc, first year: global sum pr −6.8%, mrsoLayer −6.4%; global mean tas 286.05 → 286.44 K, snowDepth 0.092 → 0.030 m; bands recomputed 12-17 (validation pin `3ef9d9c`) |
 
 ---
 
