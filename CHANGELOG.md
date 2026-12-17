@@ -5,6 +5,14 @@ Newest first.
 
 ---
 
+## 2026-12-17 — ORCHIDEE weighted by the global land fraction
+
+| Commit | Change | Effect |
+|---|---|---|
+| — | ORCHIDEE weights: `Areas` × `CONTFRAC` north of 30.5°N and full cell area elsewhere → spherical cell area × `contfrac.nc` everywhere (from the group, uploaded 12-17 to `overshoot/output/ORCHIDEE-MICT-CALIPSO/`), both experiments. `sftlf` reads the same file. It comes from the overshoot forcing and excludes lakes; its cells are exactly the overshoot ones, while 1pctCO2 has 2,786 fewer, mostly coastal, and its old `CONTFRAC` counted lakes as land | land carbon, first year: 1pct 2,696 → 2,544 Pg C, overshoot hist 2,967 → 2,619; 1pct bgc change +1,429 → +1,355; bands not yet recomputed |
+
+---
+
 ## 2026-12-17 — overshoot fire and wetland runs flagged provisional
 
 | Commit | Change | Effect |

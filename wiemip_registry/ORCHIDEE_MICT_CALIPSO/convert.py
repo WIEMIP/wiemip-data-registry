@@ -16,10 +16,8 @@ _SIMULATION_TOKENS = {"bgc": "bgc", "cou": "cou", "ctrl": "stable_ctrl"}
 
 _OVERSHOOT_SIMULATION_TOKENS = {"l": "low"}
 
-# fixed fields exist only in our 2026-10-22 split of the original bundles
-_FIXED_RUN = "stable_ctrl_deepsoc"
-
-_GLOBAL_LATITUDES = np.arange(89.5, -90, -1.0)
+# global land fraction without lakes, from the group's overshoot M forcing (2026-12-17)
+_LAND_FRACTION_PATH = _OUTPUT / "overshoot" / "output" / MODEL / "contfrac.nc"
 
 # g and per-day strings: the superseded 2026-10 bundles
 _TO_KG_PER_SECOND = {
@@ -46,12 +44,12 @@ class ORCHIDEE_MICT_CALIPSO(core.WIEAdapter):
 
     LAYERED_VARIABLES = {"soilT"}
 
-    FIXED = {"sftlf", "Areas", "CONTFRAC", "RESOLUTION_X", "RESOLUTION_Y"}
+    FIXED = {"sftlf"}
     FRACTION_TO_PERCENT = {"sftlf"}
     # sum over PFTs is 6.7-7.8x the grid-cell variable, 1.000 once weighted by landCoverFrac
     PER_PFT_AREA = {"cSoilpft", "rhpft"}
 
-    wiemip_to_orchidee_variable_mapping = {"sftlf": "CONTFRAC"}
+    wiemip_to_orchidee_variable_mapping = {"sftlf": "contfrac"}
 
     def land_carbon_variables(self) -> list[str]:
         return ["cVeg", "cSoil", "cLitter"]
@@ -63,9 +61,7 @@ class ORCHIDEE_MICT_CALIPSO(core.WIEAdapter):
 
     def one_pct_path(self, simulation, forcing, factorial, variable) -> str:
         if variable in self.FIXED:
-            run = f"{_PREFIX}_{_FIXED_RUN}"
-            fname = f"{run}_{self._get_variable(variable)}_fx.nc"
-            return str(_OUTPUT / "1pctCO2" / "output" / MODEL / run / fname)
+            return str(_LAND_FRACTION_PATH)
         simulation_token = _SIMULATION_TOKENS.get(simulation, simulation)
         # cou is UKESM-forced and its files carry no forcing token
         if simulation == "cou" and forcing != GCMPattern.ukesm.name:
@@ -75,6 +71,8 @@ class ORCHIDEE_MICT_CALIPSO(core.WIEAdapter):
         return str(_OUTPUT / "1pctCO2" / "output" / MODEL / fname)
 
     def overshoot_path(self, simulation, forcing, variable, factorial=None) -> str:
+        if variable in self.FIXED:
+            return str(_LAND_FRACTION_PATH)
         simulation_token = _OVERSHOOT_SIMULATION_TOKENS.get(simulation, simulation)
         if forcing != GCMPattern.ukesm.name:
             simulation_token = f"{forcing}_{simulation_token}"
@@ -108,18 +106,11 @@ class ORCHIDEE_MICT_CALIPSO(core.WIEAdapter):
 
     @property
     def area_weight_path(self):
-        return self.path("1pctCO2", "ctrl", "stable", "baseline", "Areas")
+        return str(_LAND_FRACTION_PATH)
 
     def _compute_weights(self) -> xr.DataArray:
-        """Provided cell area [m²] × continental fraction, spherical cell area elsewhere."""
-        cell_area = self.read("1pctCO2", "ctrl", "stable", "baseline", "Areas").load()
-        land_fraction = self.read(
-            "1pctCO2", "ctrl", "stable", "baseline", "CONTFRAC"
-        ).load()
-        globe = xr.DataArray(
-            dims=("lat", "lon"),
-            coords={"lat": _GLOBAL_LATITUDES, "lon": cell_area["lon"]},
-        )
-        return (cell_area * land_fraction).combine_first(
-            core.spherical_area(globe, "lat", "lon")
-        )
+        """Land area per cell [m²]: spherical cell area × land fraction, both experiments.
+        The fraction is the overshoot runs' own; 1pctCO2 has 2,786 fewer (coastal) cells.
+        """
+        land_fraction = self.read("1pctCO2", "ctrl", "stable", "baseline", "sftlf")
+        return core.spherical_area(land_fraction, "lat", "lon") * land_fraction.load()
