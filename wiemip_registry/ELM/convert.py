@@ -64,6 +64,7 @@ class ELM(core.WIEAdapter):
         "soilMoist",
         "mrsoLayer",
         "soilRh",
+        "SoilRH",
         "rhLayers",
         "cSoilLayers",
         "nOrgSoilLayer",

@@ -660,6 +660,10 @@ def cache_csv(method):
         srcs = [Path(p) for p in self.paths]  # pure transform == what read() opens
         # use self.path because it maps to the variable actually requested.
         out = _csv_path(Path(self.path), start, end)
+        if self.variable in getattr(self._adapter, "FIXED", ()):
+            # a fixed field can be read from another variable's file (CLM sftlf from
+            # cVeg's), so it needs its own CSV or it is served that variable's series
+            out = out.with_name(f"{out.stem}_{self.variable}.csv")
         if (
             not overwrite
             and out.exists()

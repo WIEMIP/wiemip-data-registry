@@ -5,6 +5,15 @@ Newest first.
 
 ---
 
+## 2026-12-18 — fixed-field CSV cache, ELM and BEPS soil layers
+
+| Commit | Change | Effect |
+|---|---|---|
+| — | `latitudinal_sum()` CSV cache: a fixed field (`sftlf`, `landCoverFrac`) gets its own CSV name. CLM reads both from the cVeg file, so once cVeg was cached, `sftlf` was served the cVeg series | CLM stable bgc `sftlf` no longer returns 606.44 Pg C; it raises as it always did on a cold cache |
+| — | ELM `SoilRH` and BEPS `soilTemp` added to `LAYERED_VARIABLES` | returned on the `soil` axis in m (ELM 15 levels to 35.18 m, BEPS 20 to 39.41 m); values unchanged, identical to `soilRh` and `soilT` |
+
+---
+
 ## 2026-12-17 — ORCHIDEE weighted by the global land fraction
 
 | Commit | Change | Effect |

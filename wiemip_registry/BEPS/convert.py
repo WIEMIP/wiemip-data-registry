@@ -47,6 +47,7 @@ class BEPS(core.WIEAdapter):
 
     LAYERED_VARIABLES = {
         "soilT",
+        "soilTemp",
         "soilMoist",
         "mrsoLayer",
         "cSoilLayers",
