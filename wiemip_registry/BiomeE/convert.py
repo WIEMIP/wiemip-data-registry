@@ -57,9 +57,9 @@ class BiomeE(core.WIEAdapter):
 
     def land_carbon_variables(self) -> list[str]:
         """
-        cLitter, cVeg, cSoil and cCwd. cOther is already inside cVeg.
+        cLitter, cVeg and cSoil, without cCwd. cOther is already inside cVeg.
         """
-        return ["cLitter", "cVeg", "cSoil", "cCwd"]
+        return ["cLitter", "cVeg", "cSoil"]
 
     def one_pct_path(self, simulation, forcing, factorial, variable) -> str:
         cad = "yr" if variable in self.ANNUAL or core.is_annual(variable) else "mon"

@@ -10,6 +10,7 @@ provisional flags and label changes are in the git history, not here.
 
 | Date | Model | Change | Effect |
 |---|---|---|---|
+| 12-22 | BiomeE | Land carbon drops `cCwd` | now cLitter + cVeg + cSoil |
 | 12-22 | LPJmL6 | Area weights: new `terr_area.nc` from the group (terrestrial area including lakes), replacing `land_area` | area 132.04 → 134.53 Mkm2 (+1.9%); 1pctCO2 stable bgc 1850: cVeg 800 → 813, cSoil 2,832 → 2,899, cLitter 374 → 383 Pg C |
 | 12-17 | ORCHIDEE | Area weights: new global land fraction file `contfrac.nc` from the group, both experiments; excludes lakes | land carbon, first year: 1pctCO2 2,696 → 2,544 Pg C, overshoot hist 2,967 → 2,619 |
 | 12-17 | LPX-Bern | Land fraction applied to the variables stored per m2 of land (`pr`, `mrsoLayer`, `tas`, `soilT`, `wtd`, `snowDepth`), both experiments | 1pctCO2 bgc, first year: global pr −6.8%, mrsoLayer −6.4%, mean tas 286.05 → 286.44 K |
