@@ -5,6 +5,14 @@ Newest first.
 
 ---
 
+## 2026-12-22 — LPJmL6 weighted by terrestrial area including lakes
+
+| Commit | Change | Effect |
+|---|---|---|
+| — | LPJmL6 weights: `land_area` (1850 slice, no lakes) → `terr_area.nc` (static, from the group 12-22), which their README integrates with | area 132.04 → 134.53 Mkm2 (+1.9%), same 67,420 cells; stable bgc 1850: cVeg 800.2 → 812.5, cSoil 2,832.0 → 2,898.9, cLitter 373.8 → 382.8 Pg C, equal to the README; bands not yet recomputed |
+
+---
+
 ## 2026-12-18 — fixed-field CSV cache, ELM and BEPS soil layers
 
 | Commit | Change | Effect |

@@ -111,21 +111,12 @@ class LPJmL6(core.WIEAdapter):
 
     @property
     def area_weight_path(self):
-        return (
-            _OUTPUT
-            / "1pctCO2"
-            / "output"
-            / "LPJmL6"
-            / "stable_bgc"
-            / "LPJmL6_stable_bgc_land_area_yr_05.nc"
-        )
+        return _OUTPUT / "1pctCO2" / "output" / "LPJmL6" / "terr_area.nc"
 
     def _compute_weights(self) -> xr.DataArray:
-        """Provided land-area raster [m²], 1850 slice. Every run ships the same
-        `land_area` file; it shrinks 0.2% by 2000 (132.04 -> 131.79 Mkm²) the same
-        way in every run, so one static slice serves them all. Weights cVeg 1850
-        at 800 Pg C where the full spherical cell area gave 904."""
-        ref = xr.open_dataset(self.area_weight_path, decode_times=self.DECODE)
-        a = ref["land_area"].isel(time=0).drop_vars("time").load()
+        """Terrestrial area including lakes [m²], from the group (2026-12-22). Their
+        README integrates with it; `land_area` in the run directories excludes lakes."""
+        ref = xr.open_dataset(self.area_weight_path)
+        a = ref["terr_area"].load()
         ref.close()
         return core.rename_latlon(a, self.LAT, self.LON)
