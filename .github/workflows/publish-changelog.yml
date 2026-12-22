@@ -1,0 +1,58 @@
+name: publish-changelog
+
+# On a push to main that changes CHANGELOG.md, rebuild wiemip.github.io/changelog/, the
+# home-page card date and the hub notice (hub/motd.xml), and push them to the site repo.
+# The build script lives there: changelog/build_changelog.py. The site's nightly
+# api-docs.yml runs the same script, so a failure here is picked up overnight.
+#
+# Secret SITE_DEPLOY_KEY: private half of the write deploy key "registry publish-changelog"
+# on WIEMIP/wiemip.github.io.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - CHANGELOG.md
+      - .github/workflows/publish-changelog.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-changelog
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: registry
+          fetch-depth: 0   # the page's date is the last commit to CHANGELOG.md
+
+      - uses: actions/checkout@v4
+        with:
+          repository: WIEMIP/wiemip.github.io
+          ref: main
+          path: site
+          ssh-key: ${{ secrets.SITE_DEPLOY_KEY }}
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Build
+        run: uv run --no-project --with markdown python site/changelog/build_changelog.py registry
+
+      - name: Commit and push
+        working-directory: site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add changelog/index.html index.html hub/motd.xml
+          git diff --cached --quiet && { echo "nothing changed"; exit 0; }
+          git commit -m "changelog: rebuilt from wiemip-data-registry@$(git -C ../registry rev-parse --short HEAD)"
+          git pull --rebase
+          git push
