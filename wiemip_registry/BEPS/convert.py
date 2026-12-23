@@ -68,23 +68,22 @@ class BEPS(core.WIEAdapter):
 
     OVERSHOOT_FIXED = {"landCoverFrac"}
 
-    # The control still burns half of hist (fFire 0.54 against 1.11 Pg C/yr, 2004-2023).
-    # The other runs' fire files were replaced 2026-12-21 by the group's empirical
-    # correction of the fire population map (not a rerun: hist 1970 and all of 2024-2300).
-    # nbp still carries the uncorrected fire, and the gridded _neiva files were written
-    # from it
+    # The control still burns half of hist (fFire 0.54 against 1.11 Pg C/yr, 2004-2023),
+    # and its nbp carries that fire. The other runs' files were replaced in December 2026:
+    # - fire, 12-21: the group's empirical correction of the fire population map (not a
+    #   rerun: hist 1970 and all of 2024-2300)
+    # - nbp and nbppft, 12-23: the futures are the old nbp less the change in fire CO2-C;
+    #   hist 1970-2023 is from a rerun with corrected population and GDP inputs, whose
+    #   other variables were not sent
+    # The gridded _neiva files were written from the uncorrected fire
     PROVISIONAL_DATA = tuple(
         ("overshoot", variable)
-        for variable in (
-            "nbp",
-            "nbppft",
-            "fCH4Fire_neiva",
-            "fCO2Fire_neiva",
-            "fN2OFire_neiva",
-        )
+        for variable in ("fCH4Fire_neiva", "fCO2Fire_neiva", "fN2OFire_neiva")
     ) + tuple(
         ("overshoot", variable, factorial, simulation, GCMPattern.ukesm.name)
         for variable in (
+            "nbp",
+            "nbppft",
             "burntArea",
             "burntareaTotal",
             "fFire",
